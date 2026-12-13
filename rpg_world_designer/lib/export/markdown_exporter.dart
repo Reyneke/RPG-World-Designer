@@ -59,7 +59,11 @@ class MarkdownExporter {
         b.writeln(
             '- Schwierigkeit (S): ${sd.difficulty.value} – ${sd.difficulty.label}');
         b.writeln('- Guide Lines: ${sd.guideLineCount}');
-        b.writeln('- Aspekte: ${sd.aspects.map((a) => a.text).join('; ')}');
+        final aspectsText = sd.aspects
+            .where((a) => a.text.isNotEmpty)
+            .map((a) => a.text)
+            .join('; ');
+        b.writeln('- Aspekte: ${aspectsText.isEmpty ? '—' : aspectsText}');
         b.writeln('- Dungeonpool: ${sd.dungeonPool.threat} Gefahr / '
             '${sd.dungeonPool.reward} Schatz');
         b.writeln('- Herzpool: ${sd.heartPool.threat} Gefahr / '
