@@ -1,0 +1,150 @@
+# Regeln zum Entwurf der einzelnen Dungeons nebst Räumen
+
+Verbindliche Grundlage für den Dungeon-Generator. Beschreibt einen einzelnen
+Dungeon (ein Unterdungeon) und seine Räume nach **Ex Umbra v1.2**.
+
+Verwandte Dokumente:
+[`dev/doc/0_Dungeon_Basic_Design_Rules.md`](0_Dungeon_Basic_Design_Rules.md),
+[`dev/plan/0_Grundlagen.md`](../plan/0_Grundlagen.md)
+
+## Definitionen
+
+| Begriff | Definition |
+| --- | --- |
+| **Dungeongröße (G)** | Size des Dungeons, 2 ≤ G ≤ 12. Bestimmt Räume, Tremors, Aspekte und Guide Lines. |
+| **Dungeonschwierigkeit (S)** | Difficulty, 1–4 (Sicher, Riskant, Gefährlich, Mörderisch). Standard: 2. |
+| **Entdeckungszug** | Ein Durchgang des Ablaufs. Erzeugt einen Raum bzw. einen Gang. |
+| **Raum (Architektur)** | Ein zusammenhängender Raum und/oder Korridor, der an die Karte anschließt. |
+| **Dungeonkarte** | Karte aus Ex Umbra (Prompt + Adjektive). Nicht zu verwechseln mit der **Karte/Tarotkarte** aus `0_Dungeon_Basic_Design_Rules.md`. |
+| **Hand** | Dungeonkarten des Nutzers, max. 6. (Kein „Deck“.) |
+| **Aspekt** | Übergreifende Gefahrenquelle des Dungeons. Dungeonkarten werden immer auf einen Aspekt gespielt. |
+| **Guide Line** | Abstrakte Hilfslinie auf der Karte, keine Architektur. |
+| **Dungeonherz** | Raum der Kernherausforderung. Wird aus dem **Herzpool** finanziert. |
+| **Dungeoneingang** | Zugang zum Dungeon. |
+| **Feature** | Erwähnenswertes Element: Bauwerk, schwacher Gegner, einfache Falle. |
+| **Gefahrentoken (Threat)** | Währung für Threats (starke Gegner, Fallen, Magie). |
+| **Schatztoken (Reward)** | Währung für Rewards (Beute, Artefakte). |
+| **Tremor** | Dungeonmodifikation, ausgelöst über die W20-Tabelle. |
+| **Turn Clock** | Zählwerk der Entdeckungszüge inkl. Tremorlinien. |
+
+## Parameter
+
+Notation: `⌊x⌋` = abrunden, `⌈x⌉` = aufrunden.
+
+| Parameter | Wert / Regel |
+| --- | --- |
+| Dungeongröße G | 2 ≤ G ≤ 12; empfohlen 3–5 |
+| Schwierigkeit S | 1 ≤ S ≤ 4; Standard 2 |
+| Anzahl Räume | 2G |
+| Anzahl Tremors | 1 + ⌊G / 6⌋ |
+| Anzahl Aspekte | 4 + ⌊G / 6⌋ (inkl. 1 aus Tarotkarte) |
+| Anzahl Guide Lines | G |
+| Gefahrentokens Dungeonpool | G × S |
+| Schatztokens Dungeonpool | ⌈G × S / 2⌉ |
+| Gefahrentokens Herzpool | 2 + S |
+| Schatztokens Herzpool | ⌈(2 + S) / 2⌉ |
+
+> ✅ **Verifiziert (13.12.2026):** `ExUmbra_Cards_Info.pdf` enthält
+> **80 Dungeonkarten** in 4 Kategorien × 20 (1 Architektur, 2 Natur,
+> 3 Unnatürlich, 4 Bewohner) mit **80 eindeutigen Kartennamen**; zusätzlich
+> 10 Blankokarten. Die 80 benannten Karten bilden den Kartenpool der App.
+
+## Vorbereitung
+
+1. Der Nutzer legt die Dungeongröße G fest: 2 ≤ G ≤ 12 (empfohlen 3–5).
+2. Der Nutzer legt die Schwierigkeit S fest: 1–4 (Standard 2).
+3. Gefahren- und Schatztokens auf zwei Pools verteilen:
+   - Dungeonpool: G × S Gefahrentokens, ⌈G × S / 2⌉ Schatztokens.
+   - Herzpool: 2 + S Gefahrentokens, ⌈(2 + S) / 2⌉ Schatztokens.
+   Der Herzpool wird in der Herzform auf der Karte platziert.
+4. Aspekte festlegen: 4 + ⌊G / 6⌋ gesamt. Einer davon ist durch die Tarotkarte
+   des Unterdungeons vorgegeben (Thema, siehe `0_Dungeon_Basic_Design_Rules.md`);
+   die übrigen legt der Nutzer fest. Empfehlung: mindestens einer für
+   Umgebungsgefahren, mindestens einer für Bewohner.
+5. Turn Clock anlegen: 2G Entdeckungszüge und m = 1 + ⌊G / 6⌋ Tremorlinien.
+   Tremor k (k = 1…m) liegt nach Zug ⌈k × 2G / (m + 1)⌉. Beispiel G = 7:
+   14 Züge, m = 2 → Tremors nach Zug 5 und Zug 10 (Aufteilung 5-5-4).
+   Die erste Tremorlinie wird vom Herz-Turn gefolgt.
+6. G Guide Lines auf die Karte zeichnen.
+7. Den Herzplatzhalter auf oder nahe einer Guide Line bzw. deren Kreuzung
+   zeichnen.
+8. Den Dungeoneingang platzieren.
+9. Die Starthand auf 2 Dungeonkarten auffüllen (ohne Zurücklegen).
+
+## Ablauf
+
+Ein Entdeckungszug:
+
+1. 2 Dungeonkarten ziehen (Hand höchstens 6 Karten).
+2. Einen zusammenhängenden Raum und/oder Korridor an die Karte anbauen.
+3. Bis zu 3 Dungeonkarten auf verschiedene Aspekte spielen und daraus Features
+   ableiten (Karte + Aspekt).
+4. Tokens aus dem Dungeonpool nehmen: 1 Gefahrentoken je hinzugefügtem Feature,
+   halb so viele Schatztokens (⌊… / 2⌋). Der Generator führt den Tokenfluss
+   (Gewinn und Ausgabe) automatisch.
+5. Bis zu 1 Dungeonkarte abwerfen.
+6. Den Zug auf der Turn Clock markieren.
+7. Liegt die Markierung auf einer Tremorlinie: Tremor-Turn durchführen.
+   Ist der Herzplatzhalter danach noch undefiniert: Herz-Turn durchführen.
+
+### Tremor-Turn
+
+1. W20 würfeln und Ergebnis auf der **Tremor Table** (S. 20) nachschlagen.
+2. Den Dungeon gemäß Tabelle verändern. Entfernte Threats bzw. Rewards geben
+   ihre Tokens an den Pool zurück.
+3. Aspekte dürfen dabei geändert, ersetzt oder ergänzt werden. Für den
+   Herz-Turn zählt die **aktuelle** Anzahl der Aspekte.
+
+### Herz-Turn
+
+1. Der Nutzer zieht für jeden aktuellen Aspekt eine zufällige Dungeonkarte und
+   weist sie den Aspekten manuell zu.
+2. Die Architektur des Herzraums zeichnen. Mindestens eine Karten-Aspekt-
+   Kombination verwenden und die zugehörigen Features anlegen.
+3. Alle Tokens des Herzpools auf die Features im Herz ausgeben.
+4. Der Herz-Turn wird genau einmal durchgeführt.
+
+## Abschluss
+
+1. Alle offenen Gänge schließen; alle Bereiche müssen verbunden sein.
+2. Ausgewählte Bereiche benennen und mit einem Gerücht versehen (optional).
+3. Den Dungeon benennen.
+4. Verbleibende Tokens des Dungeonpools ausgeben, nur an bestehende Threats
+   bzw. Rewards.
+5. Karte finalisieren und zum Export vorbereiten.
+
+## Beispiel
+
+| G | S | Räume | Tremors | Aspekte | Dungeon Gef./Schatz | Herz Gef./Schatz |
+| --- | --- | --- | --- | --- | --- | --- |
+| 4 | 2 | 8 | 1 | 4 | 8 / 4 | 4 / 2 |
+| 2 | 1 | 4 | 1 | 4 | 2 / 1 | 3 / 2 |
+| 6 | 2 | 12 | 2 | 5 | 12 / 6 | 4 / 2 |
+| 12 | 4 | 24 | 3 | 6 | 48 / 24 | 6 / 3 |
+
+Die erste Zeile entspricht dem offiziellen Beispiel (S. 16) und dient als
+Prüfanker.
+
+## Entschieden
+
+1. **Zusatzaspekt aus der Tarotkarte:** Die Tarotkarte des Unterdungeons
+   (festgelegt in [`0_Dungeon_Basic_Design_Rules.md`](0_Dungeon_Basic_Design_Rules.md))
+   stellt **einen** Aspekt (ihr Thema). Aspekte gesamt = 3 + ⌊G / 6⌋ + 1 =
+   4 + ⌊G / 6⌋.
+2. **Tremorabstände:** Tremor k (k = 1…m) liegt nach Zug ⌈k × 2G / (m + 1)⌉,
+   mit m = 1 + ⌊G / 6⌋.
+3. **Tokenfluss:** Der Generator berechnet Gewinn **und** Ausgabe
+   (1 Gefahrentoken je Feature, ⌊… / 2⌋ Schatztokens, je 1 Token pro Typ).
+4. **Zuordnung im Herz-Turn:** Der Nutzer weist die gezogenen Dungeonkarten
+   den Aspekten **manuell** zu.
+5. **Export:** Formate Markdown/PDF/JSON gemäß
+   [`0_Grundlagen.md`](../plan/0_Grundlagen.md).
+6. **Spieleranzahl / Starthand:** Die App ist ein Ein-Nutzer-Tool → Starthand 2
+   (ohne Zurücklegen).
+
+## Quelle
+
+- Kartenpool: [`ExUmbra_Cards_Info.pdf`](../../assets/pdf/ExUmbra_Cards_Info.pdf)
+- Regeln: [`ExUmbra_Spreads.pdf`](../../assets/pdf/ExUmbra_Spreads.pdf)
+  (v1.2; Booklet-Seitenzahlen; Tremor Table auf S. 20 bestätigt)
+
