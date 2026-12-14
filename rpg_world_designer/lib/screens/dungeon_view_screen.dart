@@ -2,8 +2,12 @@
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:printing/printing.dart';
 
+import '../export/export_service.dart';
+import '../export/file_names.dart';
 import '../export/markdown_exporter.dart';
+import '../export/pdf_exporter.dart';
 import '../models/models.dart';
 import '../widgets/sub_dungeon_view.dart';
 
@@ -26,16 +30,26 @@ class DungeonViewScreen extends StatelessWidget {
           PopupMenuButton<String>(
             tooltip: 'Exportieren',
             icon: const Icon(Icons.ios_share),
-            onSelected: (value) => _showExport(context, value),
-            itemBuilder: (_) => const <PopupMenuEntry<String>>[
-              PopupMenuItem<String>(
+            onSelected: (value) => _onExport(context, value),
+            itemBuilder: (_) => <PopupMenuEntry<String>>[
+              const PopupMenuItem<String>(
                 value: 'markdown',
                 child: Text('Markdown anzeigen'),
               ),
-              PopupMenuItem<String>(
+              const PopupMenuItem<String>(
                 value: 'json',
                 child: Text('JSON anzeigen'),
               ),
+              const PopupMenuDivider(),
+              const PopupMenuItem<String>(
+                value: 'pdf_preview',
+                child: Text('PDF-Vorschau / Druck'),
+              ),
+              if (ExportService.canSaveToFile)
+                const PopupMenuItem<String>(
+                  value: 'pdf_save',
+                  child: Text('PDF speichern'),
+                ),
             ],
           ),
         ],
@@ -126,6 +140,52 @@ class DungeonViewScreen extends StatelessWidget {
     );
   }
 
+  Future<void> _onExport(BuildContext context, String kind) async {
+    switch (kind) {
+      case 'markdown':
+      case 'json':
+        _showExport(context, kind);
+      case 'pdf_preview':
+        await _previewPdf(context);
+      case 'pdf_save':
+        await _savePdf(context);
+    }
+  }
+
+  Future<void> _previewPdf(BuildContext context) async {
+    final messenger = ScaffoldMessenger.of(context);
+    try {
+      final bytes = await const PdfExporter().export(dungeon, seed: seed);
+      await Printing.layoutPdf(
+        onLayout: (_) async => bytes,
+        name: suggestExportFileName(dungeon.name, 'pdf'),
+      );
+    } catch (error) {
+      messenger.showSnackBar(
+          SnackBar(content: Text('PDF-Vorschau fehlgeschlagen: $error')));
+    }
+  }
+
+  Future<void> _savePdf(BuildContext context) async {
+    final messenger = ScaffoldMessenger.of(context);
+    try {
+      final bytes = await const PdfExporter().export(dungeon, seed: seed);
+      final path = await const ExportService().saveBytes(
+        suggestedName: suggestExportFileName(dungeon.name, 'pdf'),
+        bytes: bytes,
+        extension: 'pdf',
+        mimeType: 'application/pdf',
+      );
+      messenger.showSnackBar(SnackBar(
+          content: Text(path == null
+              ? 'Speichern abgebrochen'
+              : 'PDF gespeichert: $path')));
+    } catch (error) {
+      messenger.showSnackBar(
+          SnackBar(content: Text('PDF-Speichern fehlgeschlagen: $error')));
+    }
+  }
+
   void _showExport(BuildContext context, String kind) {
     final isMarkdown = kind == 'markdown';
     final title = isMarkdown ? 'Markdown' : 'JSON';
@@ -144,6 +204,32 @@ class DungeonViewScreen extends StatelessWidget {
             onPressed: () => Navigator.of(dialogContext).pop(),
             child: const Text('Schließen'),
           ),
+          if (ExportService.canSaveToFile)
+            OutlinedButton.icon(
+              icon: const Icon(Icons.save_alt),
+              label: const Text('Speichern'),
+              onPressed: () async {
+                final navigator = Navigator.of(dialogContext);
+                final messenger = ScaffoldMessenger.of(context);
+                try {
+                  final path = await const ExportService().saveText(
+                    suggestedName: suggestExportFileName(
+                        dungeon.name, isMarkdown ? 'md' : 'json'),
+                    content: content,
+                    extension: isMarkdown ? 'md' : 'json',
+                    mimeType: isMarkdown ? 'text/markdown' : 'application/json',
+                  );
+                  navigator.pop();
+                  messenger.showSnackBar(SnackBar(
+                      content: Text(path == null
+                          ? 'Speichern abgebrochen'
+                          : 'Gespeichert: $path')));
+                } catch (error) {
+                  messenger.showSnackBar(
+                      SnackBar(content: Text('Speichern fehlgeschlagen: $error')));
+                }
+              },
+            ),
           FilledButton.icon(
             icon: const Icon(Icons.copy),
             label: const Text('Kopieren'),

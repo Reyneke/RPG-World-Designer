@@ -61,7 +61,12 @@ Mehrere Bildschirme (Screens), darunter:
 
 - **Exportformate:** Markdown (lesbarer Export), PDF (druckfertig) und JSON
   (Speicher-/Projektformat).
-- **Speicherort:** lokal auf dem Gerät.
+- **Speicherort:** lokal auf dem Gerät (Desktop: nativer „Speichern unter“-
+  Dialog via `file_selector`).
+- **PDF-Layout:** A4 mit automatischen Seitenumbrüchen (`pdf`/`MultiPage`);
+  jede Ebene beginnt auf einer neuen Seite.
+- **Web-Export:** PDF als Vorschau/Druck via `printing` (pdf.js); Markdown/JSON
+  im Web per Zwischenablage, da `getSaveLocation` dort nicht unterstützt wird.
 
 ## Offene Fragen
 
@@ -69,8 +74,6 @@ Mehrere Bildschirme (Screens), darunter:
   [`dev/doc/0_Dungeon_Basic_Design_Rules.md`](../doc/0_Dungeon_Basic_Design_Rules.md)
 - Räume der Unterdungeons (Details):
   [`dev/doc/1_Dungeon_Room_Design_Rules.md`](../doc/1_Dungeon_Room_Design_Rules.md)
-- PDF-Layout & Web-Export: Seitenumbrüche sowie Export im Web-Target
-  (`dart:io` nicht verfügbar) festlegen.
 
 ## Verwandte Dokumente
 

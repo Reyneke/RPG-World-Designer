@@ -7,6 +7,7 @@ import 'package:flutter/services.dart';
 
 import '../data/card_catalog.dart';
 import '../data/card_catalog_loader.dart';
+import '../generator/creative_prefill.dart';
 import '../generator/generator_config.dart';
 import '../generator/megadungeon_generator.dart';
 import '../models/enums.dart';
@@ -72,6 +73,21 @@ class _GeneratorScreenState extends State<GeneratorScreen> {
     _seedController.text = '${math.Random().nextInt(1 << 31)}';
   }
 
+  void _applyCreativePrefill() {
+    final catalog = _catalog;
+    final suggestion = const CreativePrefillGenerator().generate(
+      maxDrawCount: catalog?.tarot.length ?? CardCatalog.tarotCardCount,
+    );
+    setState(() {
+      _nameController.text = suggestion.name;
+      _drawCountController.text = '${suggestion.drawCountX}';
+      _sizeMode = suggestion.sizeMode;
+      _fixedSize = suggestion.fixedSize;
+      _difficulty = suggestion.difficulty;
+      _seedController.text = '${suggestion.seed}';
+    });
+  }
+
   void _generate() {
     if (!(_formKey.currentState?.validate() ?? false)) return;
     final catalog = _catalog;
@@ -107,6 +123,13 @@ class _GeneratorScreenState extends State<GeneratorScreen> {
           padding: const EdgeInsets.all(16),
           children: [
             _statusBanner(),
+            OutlinedButton.icon(
+              key: const Key('surpriseButton'),
+              onPressed: _applyCreativePrefill,
+              icon: const Icon(Icons.auto_awesome),
+              label: const Text('Überrasch mich'),
+            ),
+            const SizedBox(height: 16),
             TextFormField(
               key: const Key('nameField'),
               controller: _nameController,

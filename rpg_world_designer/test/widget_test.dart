@@ -51,4 +51,25 @@ void main() {
     expect(find.text('Testdungeon'), findsWidgets);
     expect(find.text('Ebene 1'), findsOneWidget);
   });
+
+  testWidgets('Überrasch mich füllt Name und Seed und generiert',
+      (tester) async {
+    await _pumpGenerator(tester);
+
+    await tester.tap(find.byKey(const Key('surpriseButton')));
+    await tester.pumpAndSettle();
+
+    final nameField =
+        tester.widget<TextFormField>(find.byKey(const Key('nameField')));
+    final seedField =
+        tester.widget<TextFormField>(find.byKey(const Key('seedField')));
+    expect(nameField.controller!.text, isNotEmpty);
+    expect(nameField.controller!.text, isNot('Mein Megadungeon'));
+    expect(seedField.controller!.text, isNotEmpty);
+
+    await tester.tap(find.byKey(const Key('generateButton')));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Ebene 1'), findsOneWidget);
+  });
 }
