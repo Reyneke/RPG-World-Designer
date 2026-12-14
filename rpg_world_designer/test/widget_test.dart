@@ -1,30 +1,54 @@
-// This is a basic Flutter widget test.
-//
-// To perform an interaction with a widget in your test, use the WidgetTester
-// utility in the flutter_test package. For example, you can send tap and scroll
-// gestures. You can also use WidgetTester to find child widgets in the widget
-// tree, read text, and verify that the values of widget properties are correct.
+// Widget-Tests für Eingabemaske und Ergebnisanzeige.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:rpg_world_designer/data/card_catalog.dart';
+import 'package:rpg_world_designer/screens/generator_screen.dart';
 
-import 'package:rpg_world_designer/main.dart';
+CardCatalog _catalog() => const CardCatalog(
+      tarot: [
+        TarotCardEntry(value: 1, name: 'Fool'),
+        TarotCardEntry(value: 2, name: 'Magician'),
+        TarotCardEntry(value: 3, name: 'Priestess'),
+        TarotCardEntry(value: 4, name: 'Empress'),
+        TarotCardEntry(value: 5, name: 'Emperor'),
+      ],
+      dungeon: [],
+    );
+
+Future<void> _pumpGenerator(WidgetTester tester) async {
+  // Hoher Viewport, damit auch der Generieren-Button (unten im Formular)
+  // ohne Scrollen gebaut und gefunden wird.
+  await tester.binding.setSurfaceSize(const Size(800, 2400));
+  addTearDown(() => tester.binding.setSurfaceSize(null));
+  await tester.pumpWidget(MaterialApp(
+    home: GeneratorScreen(loadCatalog: () async => _catalog()),
+  ));
+  await tester.pumpAndSettle();
+}
 
 void main() {
-  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
-    // Build our app and trigger a frame.
-    await tester.pumpWidget(const MyApp());
+  testWidgets('Eingabemaske zeigt Name/X/G/S/Seed', (tester) async {
+    await _pumpGenerator(tester);
 
-    // Verify that our counter starts at 0.
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('1'), findsNothing);
+    expect(find.text('Megadungeon-Generator'), findsOneWidget);
+    expect(find.byKey(const Key('nameField')), findsOneWidget);
+    expect(find.byKey(const Key('drawCountField')), findsOneWidget);
+    expect(find.byKey(const Key('seedField')), findsOneWidget);
+    expect(find.byKey(const Key('generateButton')), findsOneWidget);
+  });
 
-    // Tap the '+' icon and trigger a frame.
-    await tester.tap(find.byIcon(Icons.add));
-    await tester.pump();
+  testWidgets('Generieren navigiert zur Ergebnisanzeige', (tester) async {
+    await _pumpGenerator(tester);
 
-    // Verify that our counter has incremented.
-    expect(find.text('0'), findsNothing);
-    expect(find.text('1'), findsOneWidget);
+    await tester.enterText(find.byKey(const Key('nameField')), 'Testdungeon');
+    await tester.enterText(find.byKey(const Key('drawCountField')), '3');
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const Key('generateButton')));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Testdungeon'), findsWidgets);
+    expect(find.text('Ebene 1'), findsOneWidget);
   });
 }
