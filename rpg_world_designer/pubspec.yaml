@@ -60,9 +60,10 @@ flutter:
   # the material Icons class.
   uses-material-design: true
 
-  # Karten-Daten (Tarot + Dungeonkarten) als Laufzeit-Asset
+  # Karten-Daten (Tarot + Dungeonkarten) und Tremor-Tabelle als Laufzeit-Assets
   assets:
     - assets/data/cards.json
+    - assets/data/tremor_table.json
 
   # To add assets to your application, add an assets section, like this:
   # assets:

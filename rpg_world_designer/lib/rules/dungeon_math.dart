@@ -34,6 +34,13 @@ int aspectCount(int size) => 4 + (size ~/ 6);
 int totalAspectCount(int size, int themeCount) =>
     math.max(aspectCount(size), themeCount);
 
+/// Zusätzliche Aspekte, die aus gezogenen Ex-Umbra-Dungeonkarten abgeleitet
+/// werden (kommen zu den Grundaspekten hinzu).
+const int cardAspectCount = 3;
+
+/// Maximale Anzahl Features (Dungeonkarte + Aspekt) je Raum.
+const int maxFeaturesPerRoom = 3;
+
 /// Gefahrentokens im Dungeonpool = G × S.
 int dungeonThreatTokens(int size, int difficulty) => size * difficulty;
 

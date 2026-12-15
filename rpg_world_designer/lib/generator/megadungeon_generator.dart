@@ -3,12 +3,14 @@
 import 'dart:math' as math;
 
 import '../data/card_catalog.dart';
+import '../data/tremor_table.dart';
 import '../models/models.dart';
 import '../rules/connection_rules.dart';
 import '../rules/dungeon_math.dart';
 import 'generator_config.dart';
 import 'level_assigner.dart';
 import 'sub_dungeon_builder.dart';
+import 'sub_dungeon_prefill.dart';
 
 /// Erzeugt aus dem Kartenkatalog und einer Konfiguration einen vollständigen
 /// Megadungeon (Ziehung → Ebenen → Verbindungen → Unterdungeons).
@@ -25,7 +27,11 @@ class MegadungeonGenerator {
   final DateTime Function() _clock;
 
   /// Erzeugt den Megadungeon gemäß [config].
-  Megadungeon generate(CardCatalog catalog, MegadungeonConfig config) {
+  Megadungeon generate(
+    CardCatalog catalog,
+    MegadungeonConfig config, {
+    required TremorTable tremorTable,
+  }) {
     final x = config.drawCountX;
     if (x < 3 || x > catalog.tarot.length) {
       throw ArgumentError.value(
@@ -76,10 +82,15 @@ class MegadungeonGenerator {
     for (var i = 0; i < plan.levelCount; i++) {
       final subDungeons = [
         for (final card in plan.cardsPerLevel[i])
-          buildSubDungeonSkeleton(
-            card,
-            size: _nextSize(config, random),
-            difficulty: config.difficulty,
+          prefillSubDungeon(
+            buildSubDungeonSkeleton(
+              card,
+              size: _nextSize(config, random),
+              difficulty: config.difficulty,
+            ),
+            catalog: catalog,
+            tremorTable: tremorTable,
+            random: random,
           ),
       ];
       levels.add(

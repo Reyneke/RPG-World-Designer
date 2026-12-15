@@ -62,6 +62,18 @@ enum FeatureKind {
   final String label;
 }
 
+/// Herkunft eines Aspekts.
+enum AspectSource {
+  tarotCard('Tarotkarte'),
+  dungeonCard('Dungeonkarte'),
+  manual('Manuell');
+
+  const AspectSource(this.label);
+
+  /// Deutsche Bezeichnung.
+  final String label;
+}
+
 /// Regel, nach der eine Verbindung zwischen zwei Karten entsteht.
 enum ConnectionRule {
   sameLevel('Gleiche Ebene'),

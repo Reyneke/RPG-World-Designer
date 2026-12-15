@@ -3,17 +3,44 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rpg_world_designer/data/card_catalog.dart';
+import 'package:rpg_world_designer/data/tremor_table.dart';
+import 'package:rpg_world_designer/models/enums.dart';
 import 'package:rpg_world_designer/screens/generator_screen.dart';
 
-CardCatalog _catalog() => const CardCatalog(
-      tarot: [
-        TarotCardEntry(value: 1, name: 'Fool'),
-        TarotCardEntry(value: 2, name: 'Magician'),
-        TarotCardEntry(value: 3, name: 'Priestess'),
-        TarotCardEntry(value: 4, name: 'Empress'),
-        TarotCardEntry(value: 5, name: 'Emperor'),
+CardCatalog _catalog() {
+  final dungeon = <DungeonCardEntry>[
+    for (final category in DungeonCardCategory.values)
+      for (var i = 1; i <= 10; i++)
+        DungeonCardEntry(
+          category: category,
+          index: i,
+          name: '${category.label} $i',
+        ),
+  ];
+  return CardCatalog(
+    tarot: const [
+      TarotCardEntry(value: 1, name: 'Fool'),
+      TarotCardEntry(value: 2, name: 'Magician'),
+      TarotCardEntry(value: 3, name: 'Priestess'),
+      TarotCardEntry(value: 4, name: 'Empress'),
+      TarotCardEntry(value: 5, name: 'Emperor'),
+    ],
+    dungeon: dungeon,
+  );
+}
+
+TremorTable _tremorTable() => TremorTable(
+      entries: [
+        for (var i = 1; i <= 20; i++)
+          TremorTableEntry(
+            roll: i,
+            key: 'k$i',
+            name: 'Name $i',
+            nameDe: 'Name $i',
+            instruction: 'Instruction $i',
+            instructionDe: 'Anweisung $i',
+          ),
       ],
-      dungeon: [],
     );
 
 Future<void> _pumpGenerator(WidgetTester tester) async {
@@ -22,7 +49,10 @@ Future<void> _pumpGenerator(WidgetTester tester) async {
   await tester.binding.setSurfaceSize(const Size(800, 2400));
   addTearDown(() => tester.binding.setSurfaceSize(null));
   await tester.pumpWidget(MaterialApp(
-    home: GeneratorScreen(loadCatalog: () async => _catalog()),
+    home: GeneratorScreen(
+      loadCatalog: () async => _catalog(),
+      loadTremorTable: () async => _tremorTable(),
+    ),
   ));
   await tester.pumpAndSettle();
 }

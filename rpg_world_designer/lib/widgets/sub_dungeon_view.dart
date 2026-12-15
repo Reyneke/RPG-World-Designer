@@ -40,6 +40,8 @@ class SubDungeonView extends StatelessWidget {
           _aspects(),
           _row('Räume', '${sd.rooms.length}'),
           _rooms(),
+          _features(),
+          _tremors(),
           if (sd.heartRoom != null) _heartRoom(),
         ],
       ),
@@ -83,9 +85,7 @@ class SubDungeonView extends StatelessWidget {
                       for (final a in aspects)
                         Chip(
                           visualDensity: VisualDensity.compact,
-                          avatar: a.fromTarotCard
-                              ? const Icon(Icons.star, size: 16)
-                              : null,
+                          avatar: _aspectIcon(a),
                           label: Text(a.text.isEmpty ? '— (offen)' : a.text),
                         ),
                     ],
@@ -94,6 +94,17 @@ class SubDungeonView extends StatelessWidget {
         ],
       ),
     );
+  }
+
+  Icon? _aspectIcon(Aspect a) {
+    switch (a.source) {
+      case AspectSource.tarotCard:
+        return const Icon(Icons.star, size: 16);
+      case AspectSource.dungeonCard:
+        return const Icon(Icons.style, size: 16);
+      case AspectSource.manual:
+        return null;
+    }
   }
 
   Widget _rooms() {
@@ -109,6 +120,60 @@ class SubDungeonView extends StatelessWidget {
               avatar:
                   room.isHeart ? const Icon(Icons.favorite, size: 16) : null,
               label: Text(room.label),
+            ),
+        ],
+      ),
+    );
+  }
+
+  Widget _features() {
+    final entries = <String>[];
+    for (final room in subDungeon.rooms) {
+      for (final f in room.features) {
+        final card = f.dungeonCard?.name ?? '—';
+        final asp = (f.aspect == null || f.aspect!.isEmpty) ? '—' : f.aspect!;
+        entries.add('${room.label}: $card → $asp');
+      }
+    }
+    if (entries.isEmpty) return const SizedBox.shrink();
+    return Padding(
+      padding: const EdgeInsets.only(top: 6),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Text('Features',
+              style: TextStyle(fontWeight: FontWeight.bold)),
+          const SizedBox(height: 2),
+          for (final e in entries)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 1),
+              child: Text(e, style: const TextStyle(fontSize: 12)),
+            ),
+        ],
+      ),
+    );
+  }
+
+  Widget _tremors() {
+    final tremors = subDungeon.tremors;
+    if (tremors.isEmpty) return const SizedBox.shrink();
+    return Padding(
+      padding: const EdgeInsets.only(top: 6),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Text('Tremors',
+              style: TextStyle(fontWeight: FontWeight.bold)),
+          const SizedBox(height: 2),
+          for (final t in tremors)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 4),
+              child: Text(
+                'Zug ${t.turn} · W20 = ${t.roll ?? '—'}'
+                '${(t.title == null || t.title!.isEmpty) ? '' : ' – ${t.title}'}\n'
+                '${t.description}',
+                style: const TextStyle(fontSize: 12),
+              ),
             ),
         ],
       ),

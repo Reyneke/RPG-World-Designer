@@ -61,7 +61,9 @@ class MarkdownExporter {
         b.writeln('- Guide Lines: ${sd.guideLineCount}');
         final aspectsText = sd.aspects
             .where((a) => a.text.isNotEmpty)
-            .map((a) => a.text)
+            .map((a) => a.source == AspectSource.tarotCard
+                ? a.text
+                : '${a.text} (${a.source.label})')
             .join('; ');
         b.writeln('- Aspekte: ${aspectsText.isEmpty ? '—' : aspectsText}');
         b.writeln('- Dungeonpool: ${sd.dungeonPool.threat} Gefahr / '
@@ -69,6 +71,14 @@ class MarkdownExporter {
         b.writeln('- Herzpool: ${sd.heartPool.threat} Gefahr / '
             '${sd.heartPool.reward} Schatz');
         b.writeln('- Tremor-Züge: ${_list(sd.turnClock.tremorTurns)}');
+        for (final t in sd.tremors) {
+          final title =
+              (t.title == null || t.title!.isEmpty) ? '' : ' – ${t.title}';
+          b.writeln('- Tremor Zug ${t.turn}: W20 = ${t.roll ?? '—'}$title');
+          if (t.description.isNotEmpty) {
+            b.writeln('  - ${t.description}');
+          }
+        }
         if (sd.rumor.isNotEmpty) {
           b.writeln('- Gerücht: ${sd.rumor}');
         }
@@ -85,7 +95,8 @@ class MarkdownExporter {
                 : ' [${f.dungeonCard!.name} '
                     '(${f.dungeonCard!.category.labelDe})]';
             final asp = f.aspect == null ? '' : ' → ${f.aspect}';
-            b.writeln('  - ${f.kind.label}: ${f.description}$src$asp');
+            final desc = f.description.isEmpty ? '—' : f.description;
+            b.writeln('  - ${f.kind.label}: $desc$src$asp');
           }
         }
       }

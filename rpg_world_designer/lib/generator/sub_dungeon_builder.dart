@@ -16,7 +16,8 @@ SubDungeon buildSubDungeonSkeleton(
   final totalAspects = totalAspectCount(size, themes.length);
 
   final aspects = <Aspect>[
-    for (final theme in themes) Aspect(text: theme, fromTarotCard: true),
+    for (final theme in themes)
+      Aspect(text: theme, source: AspectSource.tarotCard),
     for (var i = themes.length; i < totalAspects; i++) const Aspect(text: ''),
   ];
 

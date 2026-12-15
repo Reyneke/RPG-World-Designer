@@ -3,7 +3,8 @@
 > Konzeptdokument für ein Tool zum einfachen Erstellen von Megadungeons.
 > Verbindliche Regelwerke:
 > [`dev/doc/0_Dungeon_Basic_Design_Rules.md`](../doc/0_Dungeon_Basic_Design_Rules.md),
-> [`dev/doc/1_Dungeon_Room_Design_Rules.md`](../doc/1_Dungeon_Room_Design_Rules.md).
+> [`dev/doc/1_Dungeon_Room_Design_Rules.md`](../doc/1_Dungeon_Room_Design_Rules.md),
+> [`dev/doc/2_Subdungeons_Design_Rules.md`](../doc/2_Subdungeons_Design_Rules.md).
 
 ## Ziel
 
@@ -79,3 +80,4 @@ Mehrere Bildschirme (Screens), darunter:
 
 - [`dev/doc/0_Dungeon_Basic_Design_Rules.md`](../doc/0_Dungeon_Basic_Design_Rules.md)
 - [`dev/doc/1_Dungeon_Room_Design_Rules.md`](../doc/1_Dungeon_Room_Design_Rules.md)
+- [`dev/doc/2_Subdungeons_Design_Rules.md`](../doc/2_Subdungeons_Design_Rules.md)

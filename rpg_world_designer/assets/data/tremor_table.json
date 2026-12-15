@@ -1,0 +1,167 @@
+{
+  "source": "assets/pdf/ExUmbra_Spreads.pdf",
+  "page": "20-21",
+  "entries": [
+    {
+      "roll": 1,
+      "key": "defeated",
+      "name": "Defeated",
+      "nameDe": "Besiegt",
+      "instruction": "Remove Threat(s) worth 3 danger tokens and return the tokens to the dungeon pool. Add a Feature of what is left behind.",
+      "instructionDe": "Entferne Bedrohung(en) im Wert von 3 Gefahrentokens und lege die Tokens zurück in den Dungeonpool. Füge ein Feature dessen hinzu, was zurückbleibt."
+    },
+    {
+      "roll": 2,
+      "key": "looted",
+      "name": "Looted",
+      "nameDe": "Geplündert",
+      "instruction": "Remove Reward(s) worth 3 treasure tokens and return the tokens to the dungeon pool. Add a Feature of what is left behind.",
+      "instructionDe": "Entferne Belohnung(en) im Wert von 3 Schatztokens und lege die Tokens zurück in den Dungeonpool. Füge ein Feature dessen hinzu, was zurückbleibt."
+    },
+    {
+      "roll": 3,
+      "key": "hidden-treasure",
+      "name": "Hidden Treasure",
+      "nameDe": "Verborgener Schatz",
+      "instruction": "Add three treasure tokens from the reserves to the dungeon pool.",
+      "instructionDe": "Lege drei Schatztokens aus der Reserve in den Dungeonpool."
+    },
+    {
+      "roll": 4,
+      "key": "hardened-threats",
+      "name": "Hardened Threats",
+      "nameDe": "Verstärkte Bedrohungen",
+      "instruction": "Add three danger tokens from the reserves to the dungeon pool.",
+      "instructionDe": "Lege drei Gefahrentokens aus der Reserve in den Dungeonpool."
+    },
+    {
+      "roll": 5,
+      "key": "outside-influence",
+      "name": "Outside Influence",
+      "nameDe": "Einfluss von außen",
+      "instruction": "Change existing architecture and Features, Threats and Rewards as needed.",
+      "instructionDe": "Verändere bestehende Architektur sowie Features, Bedrohungen und Belohnungen nach Bedarf."
+    },
+    {
+      "roll": 6,
+      "key": "cave-in",
+      "name": "Cave In",
+      "nameDe": "Einsturz",
+      "instruction": "Change existing architecture and Features, Threats and Rewards as needed.",
+      "instructionDe": "Verändere bestehende Architektur sowie Features, Bedrohungen und Belohnungen nach Bedarf."
+    },
+    {
+      "roll": 7,
+      "key": "failed-explorers",
+      "name": "Failed Explorers",
+      "nameDe": "Gescheiterte Entdecker",
+      "instruction": "Take up to 3 tokens from the dungeon pool and add Threats and/or Rewards as appropriate.",
+      "instructionDe": "Nimm bis zu 3 Tokens aus dem Dungeonpool und füge Bedrohungen und/oder Belohnungen passend hinzu."
+    },
+    {
+      "roll": 8,
+      "key": "revealed-secret",
+      "name": "Revealed Secret",
+      "nameDe": "Enthülltes Geheimnis",
+      "instruction": "Change an Aspect and update all Elements, Threats and Rewards related to it accordingly.",
+      "instructionDe": "Ändere einen Aspekt und aktualisiere alle damit verbundenen Elemente, Bedrohungen und Belohnungen entsprechend."
+    },
+    {
+      "roll": 9,
+      "key": "interjection",
+      "name": "Interjection",
+      "nameDe": "Einwurf",
+      "instruction": "Add a Feature, Threat or Reward unrelated to any existing Aspect. Use up to (Difficulty) tokens from the reserves.",
+      "instructionDe": "Füge ein Feature, eine Bedrohung oder Belohnung hinzu, die zu keinem bestehenden Aspekt gehört. Nutze bis zu (Schwierigkeit) Tokens aus der Reserve."
+    },
+    {
+      "roll": 10,
+      "key": "fortified-entrance",
+      "name": "Fortified Entrance",
+      "nameDe": "Befestigter Eingang",
+      "instruction": "Add (Difficulty) danger tokens from the dungeon pool and create a Threat at one of the dungeon's entrances.",
+      "instructionDe": "Nimm (Schwierigkeit) Gefahrentokens aus dem Dungeonpool und erschaffe eine Bedrohung an einem der Eingänge des Dungeons."
+    },
+    {
+      "roll": 11,
+      "key": "invaders",
+      "name": "Invaders",
+      "nameDe": "Eindringlinge",
+      "instruction": "Add a new Aspect for these invaders.",
+      "instructionDe": "Füge einen neuen Aspekt für diese Eindringlinge hinzu."
+    },
+    {
+      "roll": 12,
+      "key": "overgrown",
+      "name": "Overgrown",
+      "nameDe": "Überwuchert",
+      "instruction": "Add a new Aspect for this growth.",
+      "instructionDe": "Füge einen neuen Aspekt für diesen Bewuchs hinzu."
+    },
+    {
+      "roll": 13,
+      "key": "wandering-monster",
+      "name": "Wandering Monster",
+      "nameDe": "Wanderndes Monster",
+      "instruction": "Add a wandering Threat unrelated to a menace to the map and spend danger tokens from the dungeon pool as needed.",
+      "instructionDe": "Füge eine umherstreifende Bedrohung hinzu, die zu keiner Gefahr gehört, und gib Gefahrentokens aus dem Dungeonpool aus, wie nötig."
+    },
+    {
+      "roll": 14,
+      "key": "another-entrance",
+      "name": "Another Entrance",
+      "nameDe": "Ein weiterer Eingang",
+      "instruction": "Draw a second entrance on the map.",
+      "instructionDe": "Zeichne einen zweiten Eingang auf die Karte."
+    },
+    {
+      "roll": 15,
+      "key": "secret-passages",
+      "name": "Secret Passages",
+      "nameDe": "Geheimgänge",
+      "instruction": "Connect some of your rooms in new ways.",
+      "instructionDe": "Verbinde einige deiner Räume auf neue Weise."
+    },
+    {
+      "roll": 16,
+      "key": "underground-terrain",
+      "name": "Underground Terrain",
+      "nameDe": "Unterirdisches Gelände",
+      "instruction": "Add a large terrain architecture to the map as appropriate.",
+      "instructionDe": "Füge der Karte ein großes Geländemerkmal passend hinzu."
+    },
+    {
+      "roll": 17,
+      "key": "flooded",
+      "name": "Flooded",
+      "nameDe": "Überflutet",
+      "instruction": "Draw in how some of your rooms are flooded.",
+      "instructionDe": "Zeichne ein, wie einige deiner Räume überflutet sind."
+    },
+    {
+      "roll": 18,
+      "key": "powerful-leyline",
+      "name": "Powerful Leyline",
+      "nameDe": "Mächtige Leylinie",
+      "instruction": "Draw a strange phenomenon along one Guide Line.",
+      "instructionDe": "Zeichne ein seltsames Phänomen entlang einer Guide Line."
+    },
+    {
+      "roll": 19,
+      "key": "strange-rules",
+      "name": "Strange Rules",
+      "nameDe": "Seltsame Regeln",
+      "instruction": "Mark an area where this phenomenon is active.",
+      "instructionDe": "Markiere ein Gebiet, in dem dieses Phänomen aktiv ist."
+    },
+    {
+      "roll": 20,
+      "key": "additional-heart",
+      "name": "Additional Heart",
+      "nameDe": "Zusätzliches Herz",
+      "instruction": "Draw the placeholder for another heart. Put tokens from the reserves into it. Complete it at the end of the discovery phase.",
+      "instructionDe": "Zeichne den Platzhalter für ein weiteres Herz. Lege Tokens aus der Reserve hinein. Vervollständige es am Ende der Entdeckungsphase."
+    }
+  ]
+}
+

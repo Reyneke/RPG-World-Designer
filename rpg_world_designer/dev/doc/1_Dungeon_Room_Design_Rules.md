@@ -5,7 +5,8 @@ Dungeon (ein Unterdungeon) und seine Räume nach **Ex Umbra v1.2**.
 
 Verwandte Dokumente:
 [`dev/doc/0_Dungeon_Basic_Design_Rules.md`](0_Dungeon_Basic_Design_Rules.md),
-[`dev/plan/0_Grundlagen.md`](../plan/0_Grundlagen.md)
+[`dev/plan/0_Grundlagen.md`](../plan/0_Grundlagen.md),
+[`dev/doc/2_Subdungeons_Design_Rules.md`](2_Subdungeons_Design_Rules.md)
 
 ## Definitionen
 
@@ -37,7 +38,7 @@ Notation: `⌊x⌋` = abrunden, `⌈x⌉` = aufrunden.
 | Schwierigkeit S | 1 ≤ S ≤ 4; Standard 2 |
 | Anzahl Räume | 2G |
 | Anzahl Tremors | 1 + ⌊G / 6⌋ |
-| Anzahl Aspekte | max(4 + ⌊G / 6⌋, Themenanzahl der Tarotkarte) |
+| Anzahl Aspekte | max(4 + ⌊G / 6⌋, Themenanzahl der Tarotkarte) + 3 Ex-Umbra-Karten-Aspekte |
 | Anzahl Guide Lines | G |
 | Gefahrentokens Dungeonpool | G × S |
 | Schatztokens Dungeonpool | ⌈G × S / 2⌉ |
@@ -57,11 +58,13 @@ Notation: `⌊x⌋` = abrunden, `⌈x⌉` = aufrunden.
    - Dungeonpool: G × S Gefahrentokens, ⌈G × S / 2⌉ Schatztokens.
    - Herzpool: 2 + S Gefahrentokens, ⌈(2 + S) / 2⌉ Schatztokens.
    Der Herzpool wird in der Herzform auf der Karte platziert.
-4. Aspekte festlegen: max(4 + ⌊G / 6⌋, Themenanzahl) gesamt. Die Influence-Themen
-   der Tarotkarte des Unterdungeons (Feld `themes`, siehe
+4. Aspekte festlegen: max(4 + ⌊G / 6⌋, Themenanzahl) Grundaspekte. Die
+   Influence-Themen der Tarotkarte des Unterdungeons (Feld `themes`, siehe
    `0_Dungeon_Basic_Design_Rules.md`) sind als Grundaspekte vorgegeben; die
    übrigen bis zur Regelzahl legt der Nutzer fest. Empfehlung: mindestens einer
-   für Umgebungsgefahren, mindestens einer für Bewohner.
+   für Umgebungsgefahren, mindestens einer für Bewohner. Zusätzlich kommen bis
+   zu 3 Aspekte aus gezogenen Ex-Umbra-Dungeonkarten hinzu (Generator-Vor-
+   befüllung; Text = Kartenname).
 5. Turn Clock anlegen: 2G Entdeckungszüge und m = 1 + ⌊G / 6⌋ Tremorlinien.
    Tremor k (k = 1…m) liegt nach Zug ⌈k × 2G / (m + 1)⌉. Beispiel G = 7:
    14 Züge, m = 2 → Tremors nach Zug 5 und Zug 10 (Aufteilung 5-5-4).
@@ -79,7 +82,8 @@ Ein Entdeckungszug:
 1. 2 Dungeonkarten ziehen (Hand höchstens 6 Karten).
 2. Einen zusammenhängenden Raum und/oder Korridor an die Karte anbauen.
 3. Bis zu 3 Dungeonkarten auf verschiedene Aspekte spielen und daraus Features
-   ableiten (Karte + Aspekt).
+   ableiten (Karte + Aspekt). Der Generator befüllt je Raum bis zu 3 solcher
+   Karte+Aspekt-Kombinationen als Entwurf vor (Beschreibung bleibt offen).
 4. Tokens aus dem Dungeonpool nehmen: 1 Gefahrentoken je hinzugefügtem Feature,
    halb so viele Schatztokens (⌊… / 2⌋). Der Generator führt den Tokenfluss
    (Gewinn und Ausgabe) automatisch.
@@ -143,6 +147,11 @@ mehr Influence-Themen erhöht sich die Aspektanzahl entsprechend.
    [`0_Grundlagen.md`](../plan/0_Grundlagen.md).
 6. **Spieleranzahl / Starthand:** Die App ist ein Ein-Nutzer-Tool → Starthand 2
    (ohne Zurücklegen).
+7. **Zusatzaspekte:** Bis zu 3 Aspekte aus Ex-Umbra-Dungeonkarten kommen
+   zusätzlich zu den Grundaspekten hinzu (füllen keine Platzhalter).
+8. **Tremor-Vorbefüllung:** Der Generator würfelt W20 seed-deterministisch und
+   legt den Tabelleneintrag (Titel + Anweisung) als Tremor-Ereignis ab; die
+   Auswirkungen bleiben manuelle Anweisungen.
 
 ## Quelle
 
@@ -150,3 +159,24 @@ mehr Influence-Themen erhöht sich die Aspektanzahl entsprechend.
 - Regeln: [`ExUmbra_Spreads.pdf`](../../assets/pdf/ExUmbra_Spreads.pdf)
   (v1.2; Booklet-Seitenzahlen; Tremor Table auf S. 20 bestätigt)
 
+## Zusatzaspekte aus Ex-Umbra-Karten (entschieden)
+
+Zusätzlich zu den Grundaspekten (Tarotkarten-Themen + Platzhalter bis
+`max(4 + ⌊G / 6⌋, Themenanzahl)`) leitet der Generator bis zu 3 weitere
+Aspekte aus gezogenen Ex-Umbra-Dungeonkarten ab (ohne Zurücklegen, je
+Unterdungeon ein frisches Deck). Text = Kartenname (Prompt), `source` =
+`dungeonCard`, die Kartenreferenz wird mitgeführt. Die Karten-Aspekte füllen
+keine Platzhalter, sondern kommen hinzu.
+
+Für die Räume werden je Raum bis zu 3 Features als Karte+Aspekt-Kombination
+vorbefüllt (verschiedene Aspekte je Raum, Beschreibung offen). Der Nutzer
+präzisiert sie im Entdeckungszug (Ablauf Schritt 3).
+
+## Tremors (entschieden)
+
+Die Tremorlinien liegen wie entschieden (Vorbereitung Schritt 5). Zusätzlich
+würfelt der Generator für jede Tremorlinie seed-deterministisch einen W20 und
+legt das Ergebnis samt Tabelleneintrag (Titel + Anweisung) als `TremorEvent`
+ab (`assets/data/tremor_table.json`, 20 Einträge). Die Auswirkungen werden
+**nicht** automatisch angewendet, sondern als manuelle Anweisung ausgegeben
+(Tremor-Turn Schritt 2).

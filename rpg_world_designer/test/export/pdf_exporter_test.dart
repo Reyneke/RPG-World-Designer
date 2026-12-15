@@ -20,7 +20,10 @@ Megadungeon _fixture() => Megadungeon(
               heartPool: const TokenPool(threat: 1, reward: 1),
               turnClock: const TurnClock(totalTurns: 6, tremorTurns: [3]),
               aspects: const [
-                Aspect(text: 'Flüsternde Schatten', fromTarotCard: true),
+                Aspect(
+                  text: 'Flüsternde Schatten',
+                  source: AspectSource.tarotCard,
+                ),
               ],
               rooms: const [
                 Room(label: 'Raum 1', architecture: 'Verwinkelter Gang'),

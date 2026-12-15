@@ -132,6 +132,16 @@ class PdfExporter {
         ],
         ['Aspekte', _aspects(sd)],
       ]),
+      if (sd.tremors.isNotEmpty) ...[
+        pw.SizedBox(height: 8),
+        pw.Text('Tremors',
+            style: pw.TextStyle(fontWeight: pw.FontWeight.bold)),
+        for (final t in sd.tremors)
+          pw.Padding(
+            padding: const pw.EdgeInsets.only(left: 8, bottom: 2),
+            child: pw.Text(_safe(_tremorText(t))),
+          ),
+      ],
       pw.SizedBox(height: 8),
       pw.Text('Räume', style: pw.TextStyle(fontWeight: pw.FontWeight.bold)),
       pw.SizedBox(height: 2),
@@ -160,7 +170,14 @@ class PdfExporter {
         ? ''
         : ' [${f.dungeonCard!.name} (${f.dungeonCard!.category.labelDe})]';
     final asp = f.aspect == null ? '' : ' → ${f.aspect}';
-    return '${f.kind.label}: ${f.description}$src$asp';
+    final desc = f.description.isEmpty ? '-' : f.description;
+    return '${f.kind.label}: $desc$src$asp';
+  }
+
+  String _tremorText(TremorEvent t) {
+    final title = (t.title == null || t.title!.isEmpty) ? '' : ' – ${t.title}';
+    final head = 'Zug ${t.turn} · W20 = ${t.roll ?? '-'}$title';
+    return t.description.isEmpty ? head : '$head\n${t.description}';
   }
 
   pw.Widget _keyValueRows(List<List<String>> rows) {
@@ -191,7 +208,9 @@ class PdfExporter {
   String _aspects(SubDungeon sd) {
     final text = sd.aspects
         .where((a) => a.text.isNotEmpty)
-        .map((a) => (a.fromTarotCard ? '(Tarot) ' : '') + a.text)
+        .map((a) => a.source == AspectSource.tarotCard
+            ? a.text
+            : '${a.text} (${a.source.label})')
         .join('; ');
     return text.isEmpty ? '-' : _safe(text);
   }

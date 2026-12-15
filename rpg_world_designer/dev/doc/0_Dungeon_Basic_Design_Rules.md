@@ -2,7 +2,8 @@
 
 Verbindliche Grundlage für den Dungeon-Generator.
 Verwandte Dokumente: [`dev/plan/0_Grundlagen.md`](../plan/0_Grundlagen.md),
-[`dev/doc/1_Dungeon_Room_Design_Rules.md`](1_Dungeon_Room_Design_Rules.md)
+[`dev/doc/1_Dungeon_Room_Design_Rules.md`](1_Dungeon_Room_Design_Rules.md),
+[`dev/doc/2_Subdungeons_Design_Rules.md`](2_Subdungeons_Design_Rules.md)
 
 ## Quelle der Tarotkarten
 

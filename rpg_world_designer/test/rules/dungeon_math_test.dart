@@ -78,5 +78,10 @@ void main() {
       expect(tremorTurns(4), [4]);
       expect(tremorTurns(6), [4, 8]);
     });
+
+    test('Zusatzaspekte und Features je Raum (Konstanten)', () {
+      expect(cardAspectCount, 3);
+      expect(maxFeaturesPerRoom, 3);
+    });
   });
 }

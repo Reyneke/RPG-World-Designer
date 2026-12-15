@@ -36,7 +36,7 @@ Megadungeon buildSample() {
             size: 4,
             difficulty: Difficulty.risky,
             aspects: [
-              Aspect(text: 'Sandstürme', fromTarotCard: true),
+              Aspect(text: 'Sandstürme', source: AspectSource.tarotCard),
               Aspect(text: 'Skorpione'),
             ],
             guideLineCount: 4,
@@ -119,5 +119,14 @@ void main() {
     expect(md, contains('Sphinxhöhle'));
     expect(md, contains('Columns & Arches'));
     expect(md, contains('Sandstürme'));
+  });
+
+  test('Aspect.fromJson unterstützt Legacy-Format (fromTarotCard)', () {
+    final aspect = Aspect.fromJson(
+      const {'text': 'Eis', 'fromTarotCard': true},
+    );
+    expect(aspect.fromTarotCard, isTrue);
+    expect(aspect.source, AspectSource.tarotCard);
+    expect(aspect.dungeonCard, isNull);
   });
 }

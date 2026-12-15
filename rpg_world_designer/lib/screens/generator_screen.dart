@@ -7,6 +7,8 @@ import 'package:flutter/services.dart';
 
 import '../data/card_catalog.dart';
 import '../data/card_catalog_loader.dart';
+import '../data/tremor_table.dart';
+import '../data/tremor_table_loader.dart';
 import '../generator/creative_prefill.dart';
 import '../generator/generator_config.dart';
 import '../generator/megadungeon_generator.dart';
@@ -17,12 +19,22 @@ import 'dungeon_view_screen.dart';
 /// Lädt den Kartenkatalog (für Tests injizierbar).
 typedef CatalogLoader = Future<CardCatalog> Function();
 
+/// Lädt die Tremor-Tabelle (für Tests injizierbar).
+typedef TremorTableLoaderFn = Future<TremorTable> Function();
+
 /// Eingabemaske: Name, Kartenanzahl X, Größe G, Schwierigkeit S und Seed.
 class GeneratorScreen extends StatefulWidget {
-  const GeneratorScreen({super.key, this.loadCatalog});
+  const GeneratorScreen({
+    super.key,
+    this.loadCatalog,
+    this.loadTremorTable,
+  });
 
   /// Optionaler Katalog-Lader; Standard ist [CardCatalogLoader.load].
   final CatalogLoader? loadCatalog;
+
+  /// Optionaler Tremor-Tabellen-Lader; Standard ist [TremorTableLoader.load].
+  final TremorTableLoaderFn? loadTremorTable;
 
   @override
   State<GeneratorScreen> createState() => _GeneratorScreenState();
@@ -40,12 +52,13 @@ class _GeneratorScreenState extends State<GeneratorScreen> {
   Difficulty _difficulty = Difficulty.risky;
 
   CardCatalog? _catalog;
+  TremorTable? _tremorTable;
   Object? _loadError;
 
   @override
   void initState() {
     super.initState();
-    _loadCatalog();
+    _loadData();
   }
 
   @override
@@ -57,12 +70,19 @@ class _GeneratorScreenState extends State<GeneratorScreen> {
     super.dispose();
   }
 
-  Future<void> _loadCatalog() async {
+  Future<void> _loadData() async {
     try {
-      final loader = widget.loadCatalog ?? const CardCatalogLoader().load;
-      final catalog = await loader();
+      final catalogFuture =
+          (widget.loadCatalog ?? const CardCatalogLoader().load)();
+      final tremorFuture =
+          (widget.loadTremorTable ?? const TremorTableLoader().load)();
+      final catalog = await catalogFuture;
+      final tremorTable = await tremorFuture;
       if (!mounted) return;
-      setState(() => _catalog = catalog);
+      setState(() {
+        _catalog = catalog;
+        _tremorTable = tremorTable;
+      });
     } catch (error) {
       if (!mounted) return;
       setState(() => _loadError = error);
@@ -100,7 +120,8 @@ class _GeneratorScreenState extends State<GeneratorScreen> {
   void _generate() {
     if (!(_formKey.currentState?.validate() ?? false)) return;
     final catalog = _catalog;
-    if (catalog == null) return;
+    final tremorTable = _tremorTable;
+    if (catalog == null || tremorTable == null) return;
 
     final seedText = _seedController.text.trim();
     final seed = seedText.isEmpty
@@ -116,7 +137,7 @@ class _GeneratorScreenState extends State<GeneratorScreen> {
       difficulty: _difficulty,
     );
     final dungeon = MegadungeonGenerator(random: math.Random(seed))
-        .generate(catalog, config);
+        .generate(catalog, config, tremorTable: tremorTable);
 
     Navigator.of(context).push(MaterialPageRoute<void>(
       builder: (_) => DungeonViewScreen(dungeon: dungeon, seed: seed),
@@ -252,7 +273,8 @@ class _GeneratorScreenState extends State<GeneratorScreen> {
             const SizedBox(height: 32),
             FilledButton.icon(
               key: const Key('generateButton'),
-              onPressed: _catalog == null ? null : _generate,
+              onPressed:
+                  (_catalog == null || _tremorTable == null) ? null : _generate,
               icon: const Icon(Icons.castle),
               label: const Text('Generieren'),
             ),
@@ -272,15 +294,15 @@ class _GeneratorScreenState extends State<GeneratorScreen> {
       return Padding(
         padding: const EdgeInsets.only(bottom: 16),
         child: Text(
-          'Kartenkatalog konnte nicht geladen werden: $_loadError',
+          'Daten konnten nicht geladen werden: $_loadError',
           style: TextStyle(color: Theme.of(context).colorScheme.error),
         ),
       );
     }
-    if (_catalog == null) {
+    if (_catalog == null || _tremorTable == null) {
       return const Padding(
         padding: EdgeInsets.only(bottom: 16),
-        child: Text('Kartenkatalog wird geladen …'),
+        child: Text('Daten werden geladen …'),
       );
     }
     return const SizedBox.shrink();
