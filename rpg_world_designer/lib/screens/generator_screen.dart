@@ -11,6 +11,7 @@ import '../generator/creative_prefill.dart';
 import '../generator/generator_config.dart';
 import '../generator/megadungeon_generator.dart';
 import '../models/enums.dart';
+import '../rules/dungeon_math.dart';
 import 'dungeon_view_screen.dart';
 
 /// Lädt den Kartenkatalog (für Tests injizierbar).
@@ -31,6 +32,7 @@ class _GeneratorScreenState extends State<GeneratorScreen> {
   final _formKey = GlobalKey<FormState>();
   final _nameController = TextEditingController(text: 'Mein Megadungeon');
   final _drawCountController = TextEditingController(text: '12');
+  final _levelCountController = TextEditingController(text: '3');
   final _seedController = TextEditingController();
 
   SizeMode _sizeMode = SizeMode.fixed;
@@ -50,6 +52,7 @@ class _GeneratorScreenState extends State<GeneratorScreen> {
   void dispose() {
     _nameController.dispose();
     _drawCountController.dispose();
+    _levelCountController.dispose();
     _seedController.dispose();
     super.dispose();
   }
@@ -69,6 +72,11 @@ class _GeneratorScreenState extends State<GeneratorScreen> {
   int get _maxDrawCount =>
       _catalog?.tarot.length ?? CardCatalog.tarotCardCount;
 
+  int get _maxLevelCount {
+    final x = int.tryParse(_drawCountController.text.trim()) ?? 3;
+    return maxLevelCount(x);
+  }
+
   void _randomizeSeed() {
     _seedController.text = '${math.Random().nextInt(1 << 31)}';
   }
@@ -81,6 +89,7 @@ class _GeneratorScreenState extends State<GeneratorScreen> {
     setState(() {
       _nameController.text = suggestion.name;
       _drawCountController.text = '${suggestion.drawCountX}';
+      _levelCountController.text = '${suggestion.levelCount}';
       _sizeMode = suggestion.sizeMode;
       _fixedSize = suggestion.fixedSize;
       _difficulty = suggestion.difficulty;
@@ -101,6 +110,7 @@ class _GeneratorScreenState extends State<GeneratorScreen> {
     final config = MegadungeonConfig(
       name: _nameController.text.trim(),
       drawCountX: int.parse(_drawCountController.text.trim()),
+      levelCount: int.parse(_levelCountController.text.trim()),
       sizeMode: _sizeMode,
       fixedSize: _fixedSize,
       difficulty: _difficulty,
@@ -153,11 +163,32 @@ class _GeneratorScreenState extends State<GeneratorScreen> {
               ),
               keyboardType: TextInputType.number,
               inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+              onChanged: (_) => setState(() {}),
               validator: (value) {
                 final parsed = int.tryParse(value?.trim() ?? '');
                 if (parsed == null) return 'Bitte eine Zahl eingeben';
                 if (parsed < 3 || parsed > _maxDrawCount) {
                   return 'X muss zwischen 3 und $_maxDrawCount liegen';
+                }
+                return null;
+              },
+            ),
+            const SizedBox(height: 16),
+            TextFormField(
+              key: const Key('levelCountField'),
+              controller: _levelCountController,
+              decoration: InputDecoration(
+                labelText: 'Ebenenanzahl (E)',
+                helperText: '3–$_maxLevelCount',
+                border: const OutlineInputBorder(),
+              ),
+              keyboardType: TextInputType.number,
+              inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+              validator: (value) {
+                final parsed = int.tryParse(value?.trim() ?? '');
+                if (parsed == null) return 'Bitte eine Zahl eingeben';
+                if (parsed < 3 || parsed > _maxLevelCount) {
+                  return 'E muss zwischen 3 und $_maxLevelCount liegen';
                 }
                 return null;
               },

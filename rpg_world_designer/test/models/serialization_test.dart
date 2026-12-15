@@ -5,9 +5,21 @@ import 'package:rpg_world_designer/export/markdown_exporter.dart';
 import 'package:rpg_world_designer/models/models.dart';
 
 Megadungeon buildSample() {
-  const sphinx = TarotCardRef(value: 3, name: 'Sphinx');
-  const dolphin = TarotCardRef(value: 4, name: 'Dolphin');
-  const wolf = TarotCardRef(value: 30, name: 'Wolf');
+  const sphinx = TarotCardRef(
+    value: 3,
+    name: 'Sphinx',
+    themes: ['Cunning', 'Strength', 'Guardianship', 'Versatility'],
+  );
+  const dolphin = TarotCardRef(
+    value: 4,
+    name: 'Dolphin',
+    themes: ['Intelligence', 'Family', 'Community', 'Compassion', 'Journey'],
+  );
+  const wolf = TarotCardRef(
+    value: 30,
+    name: 'Wolf',
+    themes: ['Pathfinder', 'Freedom', 'Camaraderie', 'Decisiveness'],
+  );
 
   return const Megadungeon(
     name: 'Die Verlorenen Katakomben',
@@ -87,6 +99,15 @@ void main() {
     final dungeon = buildSample();
     final restored = Megadungeon.fromJsonString(dungeon.toJsonString());
     expect(restored.toJson(), dungeon.toJson());
+  });
+
+  test('TarotCardRef serialisiert die Themes', () {
+    final restored = Megadungeon.fromJson(buildSample().toJson());
+    expect(restored.drawnCards.map((c) => c.themes).toList(), [
+      ['Cunning', 'Strength', 'Guardianship', 'Versatility'],
+      ['Intelligence', 'Family', 'Community', 'Compassion', 'Journey'],
+      ['Pathfinder', 'Freedom', 'Camaraderie', 'Decisiveness'],
+    ]);
   });
 
   test('Markdown-Export enthält die wichtigsten Abschnitte', () {

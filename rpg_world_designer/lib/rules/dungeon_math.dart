@@ -6,11 +6,14 @@ import 'dart:math' as math;
 int entranceCardCount(int drawCount) => drawCount ~/ 3;
 
 /// Anzahl der Nebeneingänge = ⌊X / 3⌋ − 1 (mindestens 0).
-int secondaryEntranceCount(int drawCount) =>
-    math.max(0, (drawCount ~/ 3) - 1);
+int secondaryEntranceCount(int drawCount) => math.max(0, (drawCount ~/ 3) - 1);
 
-/// Anzahl der Ebenen = X − ⌊X / 3⌋ + 1.
-int levelCount(int drawCount) => drawCount - (drawCount ~/ 3) + 1;
+/// Maximale Ebenenanzahl = X − ⌊X / 3⌋ + 1 (Modell A: je Karte eine Ebene).
+///
+/// Die tatsächliche Ebenenanzahl E wird vom Nutzer gewählt und liegt in
+/// 3 ≤ E ≤ [maxLevelCount]. Bei E = [maxLevelCount] erhält jede Zwischenebene
+/// genau eine Karte.
+int maxLevelCount(int drawCount) => drawCount - (drawCount ~/ 3) + 1;
 
 /// Anzahl der Räume = 2G.
 int roomCount(int size) => 2 * size;
@@ -19,7 +22,17 @@ int roomCount(int size) => 2 * size;
 int tremorCount(int size) => 1 + (size ~/ 6);
 
 /// Anzahl der Aspekte = 4 + ⌊G / 6⌋ (inkl. Tarotkarten-Aspekt).
+///
+/// Bildet das Minimum; die tatsächliche Anzahl liegt bei
+/// [totalAspectCount], wenn die Karte mehr Themen als Aspekte liefert.
 int aspectCount(int size) => 4 + (size ~/ 6);
+
+/// Anzahl der Aspekte inkl. Grundaspekte = max(4 + ⌊G / 6⌋, Themenanzahl).
+///
+/// Die Influence-Themen der Tarotkarte bilden die Grundaspekte des
+/// Unterdungeons; [aspectCount] ist das Minimum.
+int totalAspectCount(int size, int themeCount) =>
+    math.max(aspectCount(size), themeCount);
 
 /// Gefahrentokens im Dungeonpool = G × S.
 int dungeonThreatTokens(int size, int difficulty) => size * difficulty;

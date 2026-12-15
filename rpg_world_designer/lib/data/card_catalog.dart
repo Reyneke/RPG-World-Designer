@@ -4,9 +4,13 @@ import 'dart:convert';
 
 import '../models/enums.dart';
 
-/// Eine Tarotkarte des Pathfinders-Decks (Wertigkeit + Name).
+/// Eine Tarotkarte des Pathfinders-Decks (Wertigkeit + Name + Themen).
 class TarotCardEntry {
-  const TarotCardEntry({required this.value, required this.name});
+  const TarotCardEntry({
+    required this.value,
+    required this.name,
+    this.themes = const [],
+  });
 
   /// Eindeutige Wertigkeit der Karte (1–83).
   final int value;
@@ -14,10 +18,15 @@ class TarotCardEntry {
   /// Name/Tier der Karte.
   final String name;
 
+  /// Influence-Themen der Karte (3–6 Begriffe). Bilden die Grundaspekte
+  /// des zugehörigen Unterdungeons.
+  final List<String> themes;
+
   factory TarotCardEntry.fromJson(Map<String, dynamic> json) => TarotCardEntry(
-        value: json['value'] as int,
-        name: json['name'] as String,
-      );
+    value: json['value'] as int,
+    name: json['name'] as String,
+    themes: (json['themes'] as List?)?.cast<String>() ?? const [],
+  );
 }
 
 /// Eine Ex-Umbra-Dungeonkarte (Kategorie + Index + Name).
@@ -40,12 +49,11 @@ class DungeonCardEntry {
   factory DungeonCardEntry.fromJson(
     DungeonCardCategory category,
     Map<String, dynamic> json,
-  ) =>
-      DungeonCardEntry(
-        category: category,
-        index: json['index'] as int,
-        name: json['name'] as String,
-      );
+  ) => DungeonCardEntry(
+    category: category,
+    index: json['index'] as int,
+    name: json['name'] as String,
+  );
 }
 
 /// Der vollständige Kartenkatalog (Tarot- und Dungeondeck).
@@ -67,10 +75,11 @@ class CardCatalog {
   /// Parst den Katalog aus einem JSON-Objekt.
   factory CardCatalog.fromJson(Map<String, dynamic> json) {
     final tarotDeck = json['tarotDeck'] as Map<String, dynamic>;
-    final tarot = (tarotDeck['cards'] as List)
-        .map((e) => TarotCardEntry.fromJson(e as Map<String, dynamic>))
-        .toList()
-      ..sort((a, b) => a.value.compareTo(b.value));
+    final tarot =
+        (tarotDeck['cards'] as List)
+            .map((e) => TarotCardEntry.fromJson(e as Map<String, dynamic>))
+            .toList()
+          ..sort((a, b) => a.value.compareTo(b.value));
 
     final dungeonDeck = json['dungeonDeck'] as Map<String, dynamic>;
     final dungeon = <DungeonCardEntry>[];
@@ -95,7 +104,8 @@ class CardCatalog {
   void validate() {
     if (tarot.length != tarotCardCount) {
       throw StateError(
-          'Erwartet $tarotCardCount Tarotkarten, gefunden ${tarot.length}.');
+        'Erwartet $tarotCardCount Tarotkarten, gefunden ${tarot.length}.',
+      );
     }
     if (tarot.map((c) => c.value).toSet().length != tarotCardCount) {
       throw StateError('Tarotkarten-Wertigkeiten sind nicht eindeutig.');
@@ -103,10 +113,17 @@ class CardCatalog {
     if (tarot.any((c) => c.value < 1 || c.value > tarotCardCount)) {
       throw StateError('Tarotkarten-Wertigkeit außerhalb 1–$tarotCardCount.');
     }
+    if (tarot.any((c) => c.themes.isEmpty)) {
+      throw StateError('Jede Tarotkarte muss mindestens ein Thema haben.');
+    }
+    if (tarot.any((c) => c.themes.any((t) => t.trim().isEmpty))) {
+      throw StateError('Tarotkarten-Themen dürfen nicht leer sein.');
+    }
 
     if (dungeon.length != dungeonCardCount) {
       throw StateError(
-          'Erwartet $dungeonCardCount Dungeonkarten, gefunden ${dungeon.length}.');
+        'Erwartet $dungeonCardCount Dungeonkarten, gefunden ${dungeon.length}.',
+      );
     }
     if (dungeon.map((c) => '${c.category.value}-${c.index}').toSet().length !=
         dungeonCardCount) {

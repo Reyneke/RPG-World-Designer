@@ -11,14 +11,18 @@ void main() {
 
   setUpAll(() {
     catalog = CardCatalog.fromJsonString(
-        File('assets/data/cards.json').readAsStringSync());
+      File('assets/data/cards.json').readAsStringSync(),
+    );
   });
 
   test('83 Tarotkarten mit eindeutigen Wertigkeiten 1–83', () {
     expect(catalog.tarot.length, CardCatalog.tarotCardCount);
     final values = catalog.tarot.map((c) => c.value).toList();
     expect(values.toSet().length, CardCatalog.tarotCardCount);
-    expect(values, List<int>.generate(CardCatalog.tarotCardCount, (i) => i + 1));
+    expect(
+      values,
+      List<int>.generate(CardCatalog.tarotCardCount, (i) => i + 1),
+    );
   });
 
   test('80 Dungeonkarten in 4 Kategorien × 20', () {
@@ -35,5 +39,16 @@ void main() {
 
   test('validate() akzeptiert den echten Katalog', () {
     expect(() => catalog.validate(), returnsNormally);
+  });
+
+  test('alle Tarotkarten tragen 3–6 nicht-leere Influence-Themen', () {
+    for (final card in catalog.tarot) {
+      expect(card.themes.length, inInclusiveRange(3, 6));
+      expect(card.themes.every((t) => t.trim().isNotEmpty), isTrue);
+    }
+    final dolphin = catalog.tarot.firstWhere((c) => c.value == 4);
+    expect(dolphin.themes, contains('Journey'));
+    final whale = catalog.tarot.firstWhere((c) => c.value == 42);
+    expect(whale.themes.length, 6);
   });
 }

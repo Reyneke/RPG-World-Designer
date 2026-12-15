@@ -4,20 +4,21 @@ import '../models/models.dart';
 import '../rules/dungeon_math.dart';
 
 /// Erzeugt das Parameter-Skelett eines Unterdungeons (ohne kreative Inhalte):
-/// Aspekte (Tarotkarten-Thema + Platzhalter), Token-Pools, Turn Clock,
-/// 2G Raumskelett und Herzraum.
+/// Aspekte (Tarotkarten-Themen als Grundaspekte + Platzhalter), Token-Pools,
+/// Turn Clock, 2G Raumskelett und Herzraum.
 SubDungeon buildSubDungeonSkeleton(
   TarotCardRef card, {
   required int size,
   required Difficulty difficulty,
 }) {
   final s = difficulty.value;
-  final totalAspects = aspectCount(size);
+  final themes = card.themes.isEmpty ? <String>[card.name] : card.themes;
+  final totalAspects = totalAspectCount(size, themes.length);
 
-  final aspects = <Aspect>[Aspect(text: card.name, fromTarotCard: true)];
-  for (var i = aspects.length; i < totalAspects; i++) {
-    aspects.add(const Aspect(text: ''));
-  }
+  final aspects = <Aspect>[
+    for (final theme in themes) Aspect(text: theme, fromTarotCard: true),
+    for (var i = themes.length; i < totalAspects; i++) const Aspect(text: ''),
+  ];
 
   final rooms = <Room>[
     for (var i = 1; i <= roomCount(size); i++) Room(label: 'Raum $i'),

@@ -34,8 +34,22 @@ void main() {
     expect(find.text('Megadungeon-Generator'), findsOneWidget);
     expect(find.byKey(const Key('nameField')), findsOneWidget);
     expect(find.byKey(const Key('drawCountField')), findsOneWidget);
+    expect(find.byKey(const Key('levelCountField')), findsOneWidget);
     expect(find.byKey(const Key('seedField')), findsOneWidget);
     expect(find.byKey(const Key('generateButton')), findsOneWidget);
+  });
+
+  testWidgets('Ebenenanzahl E wird validiert', (tester) async {
+    await _pumpGenerator(tester);
+
+    await tester.enterText(find.byKey(const Key('drawCountField')), '3');
+    await tester.enterText(find.byKey(const Key('levelCountField')), '4');
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const Key('generateButton')));
+    await tester.pumpAndSettle();
+
+    expect(find.text('E muss zwischen 3 und 3 liegen'), findsOneWidget);
   });
 
   testWidgets('Generieren navigiert zur Ergebnisanzeige', (tester) async {

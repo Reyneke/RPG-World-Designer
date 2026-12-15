@@ -37,7 +37,7 @@ Notation: `⌊x⌋` = abrunden, `⌈x⌉` = aufrunden.
 | Schwierigkeit S | 1 ≤ S ≤ 4; Standard 2 |
 | Anzahl Räume | 2G |
 | Anzahl Tremors | 1 + ⌊G / 6⌋ |
-| Anzahl Aspekte | 4 + ⌊G / 6⌋ (inkl. 1 aus Tarotkarte) |
+| Anzahl Aspekte | max(4 + ⌊G / 6⌋, Themenanzahl der Tarotkarte) |
 | Anzahl Guide Lines | G |
 | Gefahrentokens Dungeonpool | G × S |
 | Schatztokens Dungeonpool | ⌈G × S / 2⌉ |
@@ -57,10 +57,11 @@ Notation: `⌊x⌋` = abrunden, `⌈x⌉` = aufrunden.
    - Dungeonpool: G × S Gefahrentokens, ⌈G × S / 2⌉ Schatztokens.
    - Herzpool: 2 + S Gefahrentokens, ⌈(2 + S) / 2⌉ Schatztokens.
    Der Herzpool wird in der Herzform auf der Karte platziert.
-4. Aspekte festlegen: 4 + ⌊G / 6⌋ gesamt. Einer davon ist durch die Tarotkarte
-   des Unterdungeons vorgegeben (Thema, siehe `0_Dungeon_Basic_Design_Rules.md`);
-   die übrigen legt der Nutzer fest. Empfehlung: mindestens einer für
-   Umgebungsgefahren, mindestens einer für Bewohner.
+4. Aspekte festlegen: max(4 + ⌊G / 6⌋, Themenanzahl) gesamt. Die Influence-Themen
+   der Tarotkarte des Unterdungeons (Feld `themes`, siehe
+   `0_Dungeon_Basic_Design_Rules.md`) sind als Grundaspekte vorgegeben; die
+   übrigen bis zur Regelzahl legt der Nutzer fest. Empfehlung: mindestens einer
+   für Umgebungsgefahren, mindestens einer für Bewohner.
 5. Turn Clock anlegen: 2G Entdeckungszüge und m = 1 + ⌊G / 6⌋ Tremorlinien.
    Tremor k (k = 1…m) liegt nach Zug ⌈k × 2G / (m + 1)⌉. Beispiel G = 7:
    14 Züge, m = 2 → Tremors nach Zug 5 und Zug 10 (Aufteilung 5-5-4).
@@ -123,14 +124,15 @@ Ein Entdeckungszug:
 | 12 | 4 | 24 | 3 | 6 | 48 / 24 | 6 / 3 |
 
 Die erste Zeile entspricht dem offiziellen Beispiel (S. 16) und dient als
-Prüfanker.
+Prüfanker. Die Spalte „Aspekte“ zeigt den Regelwert 4 + ⌊G / 6⌋; bei Karten mit
+mehr Influence-Themen erhöht sich die Aspektanzahl entsprechend.
 
 ## Entschieden
 
-1. **Zusatzaspekt aus der Tarotkarte:** Die Tarotkarte des Unterdungeons
-   (festgelegt in [`0_Dungeon_Basic_Design_Rules.md`](0_Dungeon_Basic_Design_Rules.md))
-   stellt **einen** Aspekt (ihr Thema). Aspekte gesamt = 3 + ⌊G / 6⌋ + 1 =
-   4 + ⌊G / 6⌋.
+1. **Grundaspekte aus der Tarotkarte:** Die Influence-Themen der Tarotkarte des
+   Unterdungeons (festgelegt in
+   [`0_Dungeon_Basic_Design_Rules.md`](0_Dungeon_Basic_Design_Rules.md)) sind
+   alle Grundaspekte. Aspekte gesamt = max(4 + ⌊G / 6⌋, Themenanzahl).
 2. **Tremorabstände:** Tremor k (k = 1…m) liegt nach Zug ⌈k × 2G / (m + 1)⌉,
    mit m = 1 + ⌊G / 6⌋.
 3. **Tokenfluss:** Der Generator berechnet Gewinn **und** Ausgabe

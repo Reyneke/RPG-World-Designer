@@ -24,6 +24,7 @@ class MegadungeonConfig {
   const MegadungeonConfig({
     required this.name,
     required this.drawCountX,
+    this.levelCount,
     this.sizeMode = SizeMode.fixed,
     this.fixedSize = 3,
     this.difficulty = Difficulty.risky,
@@ -35,6 +36,11 @@ class MegadungeonConfig {
 
   /// Anzahl der zu ziehenden Tarotkarten X (3–83).
   final int drawCountX;
+
+  /// Gewählte Ebenenanzahl E (3 ≤ E ≤ X − ⌊X / 3⌋ + 1).
+  ///
+  /// `null` bedeutet: Maximum verwenden (Modell A, je Karte eine Ebene).
+  final int? levelCount;
 
   /// Wie G je Unterdungeon bestimmt wird.
   final SizeMode sizeMode;

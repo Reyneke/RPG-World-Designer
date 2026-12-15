@@ -5,6 +5,7 @@ import 'dart:math' as math;
 import '../data/card_catalog.dart';
 import '../models/models.dart';
 import '../rules/connection_rules.dart';
+import '../rules/dungeon_math.dart';
 import 'generator_config.dart';
 import 'level_assigner.dart';
 import 'sub_dungeon_builder.dart';
@@ -13,8 +14,8 @@ import 'sub_dungeon_builder.dart';
 /// Megadungeon (Ziehung → Ebenen → Verbindungen → Unterdungeons).
 class MegadungeonGenerator {
   MegadungeonGenerator({math.Random? random, DateTime Function()? clock})
-      : _randomOverride = random,
-        _clock = clock ?? DateTime.now;
+    : _randomOverride = random,
+      _clock = clock ?? DateTime.now;
 
   /// Optional injizierter Zufallsgenerator (überschreibt
   /// [MegadungeonConfig.seed]).
@@ -28,15 +29,30 @@ class MegadungeonGenerator {
     final x = config.drawCountX;
     if (x < 3 || x > catalog.tarot.length) {
       throw ArgumentError.value(
-          x, 'drawCountX', 'Muss zwischen 3 und ${catalog.tarot.length} liegen');
+        x,
+        'drawCountX',
+        'Muss zwischen 3 und ${catalog.tarot.length} liegen',
+      );
     }
     if (config.sizeMode == SizeMode.fixed &&
         (config.fixedSize < 2 || config.fixedSize > 12)) {
       throw ArgumentError.value(
-          config.fixedSize, 'fixedSize', 'Dungeongröße G muss 2–12 sein');
+        config.fixedSize,
+        'fixedSize',
+        'Dungeongröße G muss 2–12 sein',
+      );
+    }
+    final levelCount = config.levelCount ?? maxLevelCount(x);
+    if (levelCount < 3 || levelCount > maxLevelCount(x)) {
+      throw ArgumentError.value(
+        levelCount,
+        'levelCount',
+        'Muss zwischen 3 und ${maxLevelCount(x)} liegen',
+      );
     }
 
-    final random = _randomOverride ??
+    final random =
+        _randomOverride ??
         (config.seed == null ? math.Random() : math.Random(config.seed!));
 
     // 1. Ziehung ohne Zurücklegen, aufsteigend nach Wertigkeit sortiert.
@@ -45,11 +61,15 @@ class MegadungeonGenerator {
       ..sort((a, b) => a.value.compareTo(b.value));
     final sortedDrawn = [
       for (final entry in drawn)
-        TarotCardRef(value: entry.value, name: entry.name),
+        TarotCardRef(
+          value: entry.value,
+          name: entry.name,
+          themes: entry.themes,
+        ),
     ];
 
     // 2. Ebenen-Zuweisung.
-    final plan = planLevels(sortedDrawn, random);
+    final plan = planLevels(sortedDrawn, random, levelCount: levelCount);
 
     // 3. Unterdungeons je Karte.
     final levels = <Level>[];
@@ -62,12 +82,14 @@ class MegadungeonGenerator {
             difficulty: config.difficulty,
           ),
       ];
-      levels.add(Level(
-        index: i + 1,
-        isEntrance: i == 0,
-        isDeepest: i == plan.levelCount - 1,
-        subDungeons: subDungeons,
-      ));
+      levels.add(
+        Level(
+          index: i + 1,
+          isEntrance: i == 0,
+          isDeepest: i == plan.levelCount - 1,
+          subDungeons: subDungeons,
+        ),
+      );
     }
 
     // 4. Verbindungen.

@@ -5,18 +5,18 @@ import 'package:rpg_world_designer/rules/dungeon_math.dart';
 
 void main() {
   group('Ebenen-Regeln (0_Dungeon_Basic_Design_Rules.md)', () {
-    test('Eingangskarten, Nebeneingänge, Ebenen für X = 3, 6, 83', () {
+    test('Eingangskarten, Nebeneingänge, maximale Ebenen für X = 3, 6, 83', () {
       expect(entranceCardCount(3), 1);
       expect(secondaryEntranceCount(3), 0);
-      expect(levelCount(3), 3);
+      expect(maxLevelCount(3), 3);
 
       expect(entranceCardCount(6), 2);
       expect(secondaryEntranceCount(6), 1);
-      expect(levelCount(6), 5);
+      expect(maxLevelCount(6), 5);
 
       expect(entranceCardCount(83), 27);
       expect(secondaryEntranceCount(83), 26);
-      expect(levelCount(83), 57);
+      expect(maxLevelCount(83), 57);
     });
   });
 
@@ -37,6 +37,16 @@ void main() {
       expect(roomCount(12), 24);
       expect(tremorCount(12), 3);
       expect(aspectCount(12), 6);
+    });
+
+    test('Aspektanzahl inkl. Grundaspekte (totalAspectCount)', () {
+      // Minimum greift, wenn die Karte wenige Themen hat.
+      expect(totalAspectCount(4, 3), 4);
+      expect(totalAspectCount(12, 4), 6);
+      // Themenanzahl greift, wenn die Karte mehr Themen liefert.
+      expect(totalAspectCount(4, 5), 5);
+      expect(totalAspectCount(6, 6), 6);
+      expect(totalAspectCount(2, 6), 6);
     });
 
     test('Token-Pools gemäß Beispieltabelle', () {

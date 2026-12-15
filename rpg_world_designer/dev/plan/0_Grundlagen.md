@@ -37,8 +37,8 @@ Mehrere Bildschirme (Screens), darunter:
 
 1. **Dungeon-Name** – Name des Megadungeons festlegen.
 2. **Unterdungeon-Namen** – Name für jedes Unterdungeon (jede Karte) vergeben.
-3. Weitere Bildschirme gemäß den Regelwerken (z. B. Kartenanzahl, Räume,
-   Verbindungen).
+3. Weitere Bildschirme gemäß den Regelwerken (z. B. Kartenanzahl X,
+   Ebenenanzahl E, Räume, Verbindungen).
 
 ## Ausgabe
 

@@ -20,10 +20,12 @@ Verwandte Dokumente: [`dev/plan/0_Grundlagen.md`](../plan/0_Grundlagen.md),
 
 | Begriff | Definition |
 | --- | --- |
-| **Karte** | Tarotkarte aus dem Pool. Sie liefert ein Thema und bildet ein Unterdungeon. |
+| **Karte** | Tarotkarte aus dem Pool. Sie liefert ihre Influence-Themen und bildet ein Unterdungeon. |
+| **Themen** | Influence-Begriffe einer Karte (3–6). Bilden die Grundaspekte des zugehörigen Unterdungeons. |
 | **Wertigkeit** | Eindeutige Rangzahl einer Karte (1–83). Ersetzt den Begriff „Nummer“. |
 | **Pool** | Alle Karten des Decks. Es wird ohne Zurücklegen gezogen. |
 | **Ziehung (X)** | Anzahl der vom Nutzer ausgewählten Karten. |
+| **Ebenenanzahl (E)** | Vom Nutzer gewählte Anzahl der Ebenen (3 ≤ E ≤ X − ⌊X / 3⌋ + 1). |
 | **Ebene** | Menge von Karten mit gleicher Tiefe. Ebene 1 ist die Eingangsebene. |
 | **Eingangsebene** | Ebene 1. Enthält den Haupteingang und ggf. die Nebeneingänge. |
 | **Tiefste Ebene** | Unterste Ebene. Enthält die Karte mit der höchsten Wertigkeit. |
@@ -36,22 +38,26 @@ Verwandte Dokumente: [`dev/plan/0_Grundlagen.md`](../plan/0_Grundlagen.md),
 | --- | --- | --- |
 | Minimale Kartenanzahl | 3 | kleinster zulässiger Wert für X |
 | Maximale Kartenanzahl | 83 | größter zulässiger Wert für X (Poolgröße) |
-| Minimale Ebenenanzahl | 3 | ergibt sich aus X ≥ 3 |
+| Minimale Ebenenanzahl | 3 | kleinster zulässiger Wert für E |
 | Anzahl Eingangskarten | ⌊X / 3⌋ | unteres Drittel der Ziehung, abgerundet |
 | Anzahl Nebeneingänge | ⌊X / 3⌋ − 1 | alle Eingangskarten außer dem Haupteingang (min. 0) |
-| Anzahl Ebenen | X − ⌊X / 3⌋ + 1 | folgt aus dem Ebenen-Modell |
+| Maximale Ebenenanzahl | X − ⌊X / 3⌋ + 1 | Modell A: je Karte eine Ebene |
+| Ebenenanzahl (E) | 3 ≤ E ≤ X − ⌊X / 3⌋ + 1 | vom Nutzer gewählt |
 
 ## Erschaffung
 
-1. Der Nutzer wählt X in einem Eingabebildschirm. Gültig ist 3 ≤ X ≤ 83.
+1. Der Nutzer wählt X und E in einem Eingabebildschirm. Gültig sind 3 ≤ X ≤ 83
+   und 3 ≤ E ≤ X − ⌊X / 3⌋ + 1.
 2. Es werden X Karten zufällig und ohne Zurücklegen aus dem Pool gezogen.
 3. Die gezogenen Karten werden aufsteigend nach Wertigkeit sortiert.
 4. Die Karte mit der niedrigsten Wertigkeit ist der **Haupteingang** (Ebene 1).
 5. Die unteren ⌊X / 3⌋ Karten bilden die Eingangsebene. Alle darin außer dem
    Haupteingang sind **Nebeneingänge**. Bei X = 3 gibt es keine Nebeneingänge.
 6. Die Karte mit der höchsten Wertigkeit bildet die **tiefste Ebene**.
-7. Die übrigen Karten werden zufällig auf die Ebenen zwischen Eingangs- und
-   tiefster Ebene verteilt (Modell A: je Karte eine Ebene).
+7. Die übrigen Karten werden zufällig auf die E − 2 Ebenen zwischen Eingangs-
+   und tiefster Ebene verteilt; jede dieser Ebenen erhält mindestens eine Karte
+   (Modell B: Ebenenanzahl E wählbar). Bei E = X − ⌊X / 3⌋ + 1 erhält jede
+   Zwischenebene genau eine Karte (Modell A als Randfall).
 8. Die Verbindungen werden nach den festen Regeln im Abschnitt „Verbindungen“
    automatisch erzeugt; der Nutzer wählt nichts aus.
 
@@ -61,17 +67,18 @@ Verwandte Dokumente: [`dev/plan/0_Grundlagen.md`](../plan/0_Grundlagen.md),
 - Ebene 1 ist die Eingangsebene mit ⌊X / 3⌋ Karten (Haupteingang und
   Nebeneingänge).
 - Die letzte Ebene ist die tiefste Ebene mit der Karte höchster Wertigkeit.
-- Die Ebenen dazwischen enthalten je eine der übrigen Karten in zufälliger
-  Reihenfolge.
-- Anzahl Ebenen = X − ⌊X / 3⌋ + 1.
+- Die Ebenen dazwischen enthalten mindestens eine, in der Regel mehrere der
+  übrigen Karten in zufälliger Reihenfolge.
+- Anzahl Ebenen = E (3 ≤ E ≤ X − ⌊X / 3⌋ + 1).
 
 ### Beispiel
 
-| X | Eingangsebene | Nebeneingänge | Zwischenebenen | Ebenen gesamt |
-| --- | --- | --- | --- | --- |
-| 3 | 1 Karte | 0 | 1 | 3 |
-| 6 | 2 Karten | 1 | 3 | 5 |
-| 83 | 27 Karten | 26 | 55 | 57 |
+| X | E (gewählt) | Eingangsebene | Nebeneingänge | Zwischenebenen | Ebenen gesamt |
+| --- | --- | --- | --- | --- | --- |
+| 3 | 3 | 1 Karte | 0 | 1 (1 Karte) | 3 |
+| 6 | 4 | 2 Karten | 1 | 2 (3 Karten, je ≥ 1) | 4 |
+| 83 | 10 | 27 Karten | 26 | 8 (55 Karten, je ≥ 1) | 10 |
+| 83 | 57 (Max.) | 27 Karten | 26 | 55 (je 1 Karte) | 57 |
 
 ## Verbindungen
 
@@ -93,7 +100,8 @@ Entschieden).
 
 ### Hinweise
 
-- Regel 1 verbindet bei X = 83 bis zu 27 Karten → 351 Gänge auf einer Ebene.
+- Regel 1 verbindet je nach E bis zu 27 Karten (Eingangsebene) bzw. 55 Karten
+  (Ebene 2 bei X = 83 und E = 3) → bis zu 351 bzw. 1.485 Gänge auf einer Ebene.
 - Regel 3 wirkt nur zwischen benachbarten Ebenen; Fernkanten (Abkürzungen über
   mehrere Ebenen) entstehen nicht.
 - Wertigkeit 1 ist als Divisor ausgeschlossen und wird dadurch kein Knotenpunkt
@@ -113,3 +121,11 @@ Entschieden).
 5. **Ausgabeformat:** Markdown (lesbarer Export), PDF (druckfertig) und JSON
    (Speicher-/Projektformat); Sortierung nach Ebenen gemäß
    [`dev/plan/0_Grundlagen.md`](../plan/0_Grundlagen.md).
+6. **Ebenen-Modell (Modell B):** Die Ebenenanzahl E wird vom Nutzer gewählt
+   (3 ≤ E ≤ X − ⌊X / 3⌋ + 1); Ebene 1 bündelt ⌊X / 3⌋ Karten, die tiefste
+   Ebene enthält genau die Karte mit der höchsten Wertigkeit, und die übrigen
+   Karten werden zufällig auf die E − 2 Zwischenebenen verteilt (jede
+   mindestens 1). Modell A (je Karte eine Ebene) bleibt der Randfall E = Max.
+7. **Themen im JSON:** Jede Tarotkarte speichert ihre Influence-Themen in
+   `assets/data/cards.json` als Feld `themes` (Reihenfolge wie in der PDF).
+   Sie bilden die Grundaspekte des zugehörigen Unterdungeons.

@@ -19,11 +19,17 @@ class LevelPlan {
   int get levelCount => cardsPerLevel.length;
 }
 
-/// Verteilt die aufsteigend sortierte Ziehung auf Ebenen (Modell A):
+/// Verteilt die aufsteigend sortierte Ziehung auf [levelCount] Ebenen
+/// (Modell B: Ebenenanzahl E wählbar):
 /// - unterste ⌊X/3⌋ Karten → Ebene 1 (Eingang, Haupteingang = niedrigste),
 /// - höchste Karte → tiefste Ebene,
-/// - übrige Karten gemischt, je 1 auf die Ebenen dazwischen.
-LevelPlan planLevels(List<TarotCardRef> sortedAsc, math.Random random) {
+/// - übrige Karten gemischt auf die E−2 Zwischenebenen; jede Zwischenebene
+///   erhält mindestens eine Karte, die restlichen werden zufällig verteilt.
+LevelPlan planLevels(
+  List<TarotCardRef> sortedAsc,
+  math.Random random, {
+  required int levelCount,
+}) {
   final x = sortedAsc.length;
   if (x < 3) {
     throw ArgumentError.value(
@@ -31,7 +37,11 @@ LevelPlan planLevels(List<TarotCardRef> sortedAsc, math.Random random) {
   }
 
   final entrance = entranceCardCount(x);
-  final levels = levelCount(x);
+  final maxLevels = maxLevelCount(x);
+  if (levelCount < 3 || levelCount > maxLevels) {
+    throw ArgumentError.value(
+        levelCount, 'levelCount', 'Muss zwischen 3 und $maxLevels liegen');
+  }
 
   final cardsPerLevel = <List<TarotCardRef>>[];
   final levelByValue = <int, int>{};
@@ -43,18 +53,31 @@ LevelPlan planLevels(List<TarotCardRef> sortedAsc, math.Random random) {
     levelByValue[card.value] = 1;
   }
 
-  // Mittlere Ebenen (2 … levels-1): je 1 Karte, gemischt.
-  final middle = sortedAsc.sublist(entrance, x - 1)..shuffle(random);
-  for (var i = 0; i < middle.length; i++) {
+  // Mittlere Ebenen (2 … levelCount-1): übrige Karten bis auf die höchste,
+  // gemischt; je Zwischenebene mindestens eine Karte, Rest zufällig verteilt.
+  final middleCards = sortedAsc.sublist(entrance, x - 1)..shuffle(random);
+  final middleLevels = levelCount - 2;
+  final buckets = <List<TarotCardRef>>[
+    for (var i = 0; i < middleLevels; i++) <TarotCardRef>[],
+  ];
+  for (var i = 0; i < middleLevels; i++) {
+    buckets[i].add(middleCards[i]);
+  }
+  for (var i = middleLevels; i < middleCards.length; i++) {
+    buckets[random.nextInt(middleLevels)].add(middleCards[i]);
+  }
+  for (var i = 0; i < middleLevels; i++) {
     final level = 2 + i;
-    cardsPerLevel.add([middle[i]]);
-    levelByValue[middle[i].value] = level;
+    cardsPerLevel.add(buckets[i]);
+    for (final card in buckets[i]) {
+      levelByValue[card.value] = level;
+    }
   }
 
   // Tiefste Ebene: höchste Wertigkeit.
   final deepest = sortedAsc[x - 1];
   cardsPerLevel.add([deepest]);
-  levelByValue[deepest.value] = levels;
+  levelByValue[deepest.value] = levelCount;
 
   return LevelPlan(cardsPerLevel: cardsPerLevel, levelByValue: levelByValue);
 }

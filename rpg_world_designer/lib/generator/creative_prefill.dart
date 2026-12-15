@@ -4,6 +4,7 @@ import 'dart:math';
 
 import '../data/card_catalog.dart';
 import '../models/enums.dart';
+import '../rules/dungeon_math.dart';
 import 'generator_config.dart';
 
 /// Ergebnis der kreativen Vorbefüllung (alle Formularfelder).
@@ -11,6 +12,7 @@ class CreativePrefill {
   const CreativePrefill({
     required this.name,
     required this.drawCountX,
+    required this.levelCount,
     required this.sizeMode,
     required this.fixedSize,
     required this.difficulty,
@@ -19,6 +21,7 @@ class CreativePrefill {
 
   final String name;
   final int drawCountX;
+  final int levelCount;
   final SizeMode sizeMode;
   final int fixedSize;
   final Difficulty difficulty;
@@ -76,9 +79,12 @@ class CreativePrefillGenerator {
     final rng = random ?? Random();
     final maxX = maxDrawCount < 3 ? 3 : maxDrawCount;
     final upperX = min(maxX, 15);
+    final drawCountX = 3 + rng.nextInt(upperX - 2);
+    final maxLevels = maxLevelCount(drawCountX);
     return CreativePrefill(
       name: _buildName(rng),
-      drawCountX: 3 + rng.nextInt(upperX - 2),
+      drawCountX: drawCountX,
+      levelCount: 3 + rng.nextInt(maxLevels - 2),
       sizeMode: SizeMode.values[rng.nextInt(SizeMode.values.length)],
       fixedSize: 2 + rng.nextInt(11),
       difficulty: Difficulty.values[rng.nextInt(Difficulty.values.length)],
