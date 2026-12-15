@@ -42,16 +42,19 @@ Verwandte Dokumente:
 5. `prefillSubDungeon` ergänzt deterministische Vorschläge (gleicher Seed):
    - 3 zusätzliche Aspekte aus Ex-Umbra-Dungeonkarten (`source` = `dungeonCard`),
    - je Raum bis zu 3 Features (Dungeonkarte + verschiedener Aspekt),
+   - die Herz-Zuweisung: je nicht-leerem Aspekt eine zufällige Dungeonkarte
+     (`HeartAssignment`) + je Zuweisung ein Herz-Feature (Entwurf),
    - je Tremorlinie ein W20-gewürfeltes Tremor-Ereignis (Titel + Anweisung).
+   `prefillHeartTurn` würfelt die Herz-Zuweisung für die aktuellen Aspekte neu.
 6. `computeEdges` erzeugt die Verbindungen gemäß
    `0_Dungeon_Basic_Design_Rules.md`.
 
 ## Aktueller Stand
 
 > ✅ **Stand (15.12.2026):** Das Unterdungeon-Skelett und die Vorbefüllung
-> (Karten-Aspekte, Raum-Features, Tremor-Würfe) sind umgesetzt. Offen bleiben
-> der interaktive Entdeckungszug (Architektur zeichnen, Tremor-/Herz-Turn
-> anwenden) und der Tokenfluss; die Modelle sind vorhanden.
+> (Karten-Aspekte, Raum-Features, Herz-Zuweisung, Tremor-Würfe) sind umgesetzt.
+> Offen bleiben der interaktive Entdeckungszug (Architektur zeichnen,
+> Tremor-/Herz-Turn anwenden) und der Tokenfluss; die Modelle sind vorhanden.
 
 | Bereich | Stand | Ort |
 | --- | --- | --- |
@@ -60,6 +63,7 @@ Verwandte Dokumente:
 | Grundaspekte aus `themes` + Platzhalter | umgesetzt | `lib/generator/sub_dungeon_builder.dart`, `lib/models/aspect.dart` |
 | Zusatzaspekte aus Dungeonkarten | umgesetzt | `lib/generator/sub_dungeon_prefill.dart`, `lib/models/aspect.dart` |
 | Raum-Features (Vorbefüllung) | umgesetzt | `lib/generator/sub_dungeon_prefill.dart`, `lib/models/room.dart`, `feature.dart` |
+| Herz-Aspektzuweisung (Vorbefüllung + Neu-Würfeln) | umgesetzt | `lib/generator/sub_dungeon_prefill.dart`, `lib/models/heart_assignment.dart` |
 | Tremor-Vorbefüllung (W20 + Tabelle) | umgesetzt | `lib/generator/sub_dungeon_prefill.dart`, `lib/data/tremor_table.dart`, `lib/models/tremor.dart` |
 | Tremor-/Herz-Turn-Automatik (interaktiv) | offen (Modelle vorhanden) | `lib/models/tremor.dart`, `turn_clock.dart` |
 | Tokenfluss (Gewinn/Ausgabe) | offen | `lib/models/token_pool.dart` |

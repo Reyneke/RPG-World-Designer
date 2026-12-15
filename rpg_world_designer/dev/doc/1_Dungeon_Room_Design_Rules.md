@@ -102,8 +102,9 @@ Ein Entdeckungszug:
 
 ### Herz-Turn
 
-1. Der Nutzer zieht für jeden aktuellen Aspekt eine zufällige Dungeonkarte und
-   weist sie den Aspekten manuell zu.
+1. Für jeden aktuellen Aspekt wird eine zufällige Dungeonkarte gezogen und dem
+   Aspekt zugeordnet (Generator-Vorbefüllung `HeartAssignment`; der Nutzer kann
+   die Zuordnung anpassen). `prefillHeartTurn` würfelt sie bei Bedarf neu.
 2. Die Architektur des Herzraums zeichnen. Mindestens eine Karten-Aspekt-
    Kombination verwenden und die zugehörigen Features anlegen.
 3. Alle Tokens des Herzpools auf die Features im Herz ausgeben.
@@ -141,8 +142,9 @@ mehr Influence-Themen erhöht sich die Aspektanzahl entsprechend.
    mit m = 1 + ⌊G / 6⌋.
 3. **Tokenfluss:** Der Generator berechnet Gewinn **und** Ausgabe
    (1 Gefahrentoken je Feature, ⌊… / 2⌋ Schatztokens, je 1 Token pro Typ).
-4. **Zuordnung im Herz-Turn:** Der Nutzer weist die gezogenen Dungeonkarten
-   den Aspekten **manuell** zu.
+4. **Zuordnung im Herz-Turn:** Für jeden Aspekt wird eine zufällige
+   Dungeonkarte gezogen und dem Aspekt zugeordnet (Ex Umbra); der Nutzer kann
+   die Zuordnung manuell anpassen.
 5. **Export:** Formate Markdown/PDF/JSON gemäß
    [`0_Grundlagen.md`](../plan/0_Grundlagen.md).
 6. **Spieleranzahl / Starthand:** Die App ist ein Ein-Nutzer-Tool → Starthand 2
@@ -152,6 +154,11 @@ mehr Influence-Themen erhöht sich die Aspektanzahl entsprechend.
 8. **Tremor-Vorbefüllung:** Der Generator würfelt W20 seed-deterministisch und
    legt den Tabelleneintrag (Titel + Anweisung) als Tremor-Ereignis ab; die
    Auswirkungen bleiben manuelle Anweisungen.
+9. **Herz-Aspektzuweisung:** Der Generator zieht für jeden nicht-leeren Aspekt
+   eine zufällige Dungeonkarte und legt sie als `HeartAssignment` ab; je
+   Zuweisung wird ein Herz-Feature als Entwurf vorbefüllt. `prefillHeartTurn`
+   würfelt die Zuweisung für die aktuellen Aspekte neu; bei G = 12 wird bei
+   Bedarf neu gemischt.
 
 ## Quelle
 
@@ -180,3 +187,16 @@ legt das Ergebnis samt Tabelleneintrag (Titel + Anweisung) als `TremorEvent`
 ab (`assets/data/tremor_table.json`, 20 Einträge). Die Auswirkungen werden
 **nicht** automatisch angewendet, sondern als manuelle Anweisung ausgegeben
 (Tremor-Turn Schritt 2).
+
+## Hearterstellung (entschieden)
+
+Für das Dungeonherz zieht der Generator wie in ExUmbra beschrieben (S. 15)
+**für jeden nicht-leeren Aspekt eine zufällige Dungeonkarte** (ohne
+Zurücklegen) und legt diese Zuweisung als `HeartAssignment` ab; zusätzlich wird
+je Zuweisung ein Herz-Feature als Entwurf vorbefüllt (Beschreibung offen). Der
+Nutzer verwendet mindestens eine Karte+Aspekt-Kombination für die Herz-Features
+und kann die restlichen Karten verwerfen (Beispiel S. 17).
+
+Da Tremors Aspekte ändern/ergänzen können, ist die Zuweisung ein Entwurf:
+`prefillHeartTurn` würfelt sie für die **aktuellen** Aspekte neu. Wird das
+Dungeondeck knapp (G = 12), wird für die Herz-Zuweisung neu gemischt.

@@ -9,11 +9,12 @@ import '../rules/dungeon_math.dart';
 
 /// Füllt ein [SubDungeon]-Skelett mit deterministischen Vorschlägen:
 /// - [cardAspectCount] zusätzliche Aspekte aus gezogenen Ex-Umbra-Karten,
-/// - je Raum bis zu [maxFeaturesPerRoom] Features (Dungeonkarte + Aspekt) und
+/// - je Raum bis zu [maxFeaturesPerRoom] Features (Dungeonkarte + Aspekt),
+/// - die Herz-Zuweisung (je nicht-leerem Aspekt eine zufällige Karte) und
 /// - die Tremor-Ereignisse (W20, seed-deterministisch gewürfelt).
 ///
 /// Das Dungeondeck wird je Unterdungeon frisch gemischt und ohne Zurücklegen
-/// gezogen (maximal `3 + 3×2G` Karten; bei G = 12 also 75 ≤ 80).
+/// gezogen; bei Bedarf (G = 12) wird für die Herz-Zuweisung neu gemischt.
 SubDungeon prefillSubDungeon(
   SubDungeon skeleton, {
   required CardCatalog catalog,
@@ -65,7 +66,17 @@ SubDungeon prefillSubDungeon(
     );
   }
 
-  // 3. Tremor-Ereignisse: W20 je Tremorlinie würfeln.
+  // 3. Herz-Zuweisung (Entwurf): je nicht-leerem Aspekt eine zufällige Karte.
+  final heartAssignments = _assignHeartCards(
+    selectable,
+    deck,
+    nextCard,
+    catalog,
+    random,
+  );
+  final heartRoom = _heartRoomFrom(skeleton.heartRoom, heartAssignments);
+
+  // 4. Tremor-Ereignisse: W20 je Tremorlinie würfeln.
   final tremors = <TremorEvent>[
     for (final turn in skeleton.turnClock.tremorTurns)
       _rollTremor(turn, tremorTable, random),
@@ -82,7 +93,8 @@ SubDungeon prefillSubDungeon(
     heartPool: skeleton.heartPool,
     turnClock: skeleton.turnClock,
     rooms: rooms,
-    heartRoom: skeleton.heartRoom,
+    heartRoom: heartRoom,
+    heartAssignments: heartAssignments,
     tremors: tremors,
     rumor: skeleton.rumor,
   );
@@ -117,3 +129,96 @@ TremorEvent _rollTremor(int turn, TremorTable table, math.Random random) {
     description: entry.instructionDe,
   );
 }
+
+/// Würfelt die Herz-Zuweisung für die aktuellen (nicht-leeren) Aspekte neu.
+///
+/// Nützlich, wenn Tremors Aspekte geändert/ergänzt haben: Die Zuordnung wird
+/// aus dem aktuellen [SubDungeon] neu erzeugt und ersetzt die bisherige
+/// Herz-Zuweisung sowie die Herz-Features. Bereits im Unterdungeon verwendete
+/// Dungeonkarten (Aspekte + Raum-Features) werden nicht erneut gezogen, sofern
+/// das Deck das zulässt. Die Eingabe wird nicht verändert.
+SubDungeon prefillHeartTurn(
+  SubDungeon subDungeon, {
+  required CardCatalog catalog,
+  required math.Random random,
+}) {
+  final aspects = subDungeon.aspects.where((a) => a.text.isNotEmpty).toList();
+
+  final used = <String>{
+    for (final a in subDungeon.aspects)
+      if (a.dungeonCard != null) _cardKey(a.dungeonCard!),
+    for (final room in subDungeon.rooms)
+      for (final f in room.features)
+        if (f.dungeonCard != null) _cardKey(f.dungeonCard!),
+  };
+  final pool =
+      catalog.dungeon.where((e) => !used.contains(_entryKey(e))).toList()
+        ..shuffle(random);
+
+  final heartAssignments = _assignHeartCards(aspects, pool, 0, catalog, random);
+  final heartRoom = _heartRoomFrom(subDungeon.heartRoom, heartAssignments);
+
+  return SubDungeon(
+    tarotCard: subDungeon.tarotCard,
+    name: subDungeon.name,
+    size: subDungeon.size,
+    difficulty: subDungeon.difficulty,
+    aspects: subDungeon.aspects,
+    guideLineCount: subDungeon.guideLineCount,
+    dungeonPool: subDungeon.dungeonPool,
+    heartPool: subDungeon.heartPool,
+    turnClock: subDungeon.turnClock,
+    rooms: subDungeon.rooms,
+    heartRoom: heartRoom,
+    heartAssignments: heartAssignments,
+    tremors: subDungeon.tremors,
+    rumor: subDungeon.rumor,
+  );
+}
+
+/// Zieht für jeden Aspekt eine Karte aus [pool] (ab Index [start], ohne
+/// Zurücklegen). Ist der Pool erschöpft, wird das volle Deck aus [catalog] neu
+/// gemischt und weitergezogen (deterministisch; Duplikate möglich).
+List<HeartAssignment> _assignHeartCards(
+  List<Aspect> aspects,
+  List<DungeonCardEntry> pool,
+  int start,
+  CardCatalog catalog,
+  math.Random random,
+) {
+  final result = <HeartAssignment>[];
+  var available = pool;
+  var i = start;
+  for (final aspect in aspects) {
+    if (i >= available.length) {
+      available = catalog.dungeon.toList()..shuffle(random);
+      i = 0;
+    }
+    result.add(HeartAssignment(
+      aspect: aspect.text,
+      dungeonCard: _cardRef(available[i++]),
+    ));
+  }
+  return result;
+}
+
+Room? _heartRoomFrom(Room? heartRoom, List<HeartAssignment> assignments) {
+  if (heartRoom == null && assignments.isEmpty) return null;
+  return Room(
+    label: heartRoom?.label ?? 'Herz',
+    architecture: heartRoom?.architecture ?? '',
+    isHeart: true,
+    features: [for (final a in assignments) _heartFeature(a)],
+  );
+}
+
+Feature _heartFeature(HeartAssignment a) => Feature(
+      description: '',
+      kind: FeatureKind.other,
+      dungeonCard: a.dungeonCard,
+      aspect: a.aspect,
+    );
+
+String _entryKey(DungeonCardEntry e) => '${e.category.value}-${e.index}';
+
+String _cardKey(DungeonCardRef r) => '${r.category.value}-${r.index}';

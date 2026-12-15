@@ -102,10 +102,14 @@ void main() {
         for (final f in room.features)
           if (f.dungeonCard != null)
             '${f.dungeonCard!.category.name}-${f.dungeonCard!.index}',
+      for (final a in sd.heartAssignments)
+        '${a.dungeonCard.category.name}-${a.dungeonCard.index}',
     };
     expect(
       cardKeys.length,
-      cardAspectCount + roomCount(6) * maxFeaturesPerRoom,
+      cardAspectCount +
+          roomCount(6) * maxFeaturesPerRoom +
+          sd.heartAssignments.length,
     );
   });
 
@@ -157,5 +161,127 @@ void main() {
       random: Random(7),
     );
     expect(b.toJson(), a.toJson());
+  });
+
+  test('Herz: je nicht-leerem Aspekt eine Zuweisung + Herz-Features', () {
+    const card = TarotCardRef(
+      value: 3,
+      name: 'Sphinx',
+      themes: ['Cunning', 'Strength', 'Guardianship', 'Versatility'],
+    );
+    final skeleton = buildSubDungeonSkeleton(
+      card,
+      size: 4,
+      difficulty: Difficulty.risky,
+    );
+    final sd = prefillSubDungeon(
+      skeleton,
+      catalog: catalog,
+      tremorTable: tremorTable,
+      random: Random(5),
+    );
+
+    final nonEmpty = sd.aspects.where((a) => a.text.isNotEmpty).length;
+    expect(sd.heartAssignments.length, nonEmpty);
+    for (final a in sd.heartAssignments) {
+      expect(a.aspect, isNotEmpty);
+      expect(a.dungeonCard.name, isNotEmpty);
+    }
+    expect(sd.heartRoom, isNotNull);
+    expect(sd.heartRoom!.isHeart, isTrue);
+    expect(sd.heartRoom!.features.length, sd.heartAssignments.length);
+    for (final f in sd.heartRoom!.features) {
+      expect(f.dungeonCard, isNotNull);
+      expect(f.aspect, isNotEmpty);
+      expect(f.description, isEmpty);
+    }
+  });
+
+  test('prefillHeartTurn nutzt aktuelle Aspekte und mutiert nicht', () {
+    const card = TarotCardRef(
+      value: 4,
+      name: 'Dolphin',
+      themes: ['Intelligence', 'Family', 'Community', 'Compassion', 'Journey'],
+    );
+    final skeleton = buildSubDungeonSkeleton(
+      card,
+      size: 4,
+      difficulty: Difficulty.risky,
+    );
+    final sd = prefillSubDungeon(
+      skeleton,
+      catalog: catalog,
+      tremorTable: tremorTable,
+      random: Random(9),
+    );
+
+    final before = sd.toJson();
+    final reRolled = prefillHeartTurn(sd, catalog: catalog, random: Random(11));
+
+    expect(sd.toJson(), before);
+    final current = reRolled.aspects.where((a) => a.text.isNotEmpty).length;
+    expect(reRolled.heartAssignments.length, current);
+    final used = <String>{
+      for (final a in reRolled.aspects)
+        if (a.dungeonCard != null)
+          '${a.dungeonCard!.category.name}-${a.dungeonCard!.index}',
+      for (final room in reRolled.rooms)
+        for (final f in room.features)
+          if (f.dungeonCard != null)
+            '${f.dungeonCard!.category.name}-${f.dungeonCard!.index}',
+    };
+    for (final a in reRolled.heartAssignments) {
+      expect(
+        used.contains('${a.dungeonCard.category.name}-${a.dungeonCard.index}'),
+        isFalse,
+      );
+    }
+  });
+
+  test('prefillHeartTurn deterministisch bei gleichem Seed', () {
+    const card = TarotCardRef(
+      value: 30,
+      name: 'Wolf',
+      themes: ['Pathfinder', 'Freedom', 'Camaraderie', 'Decisiveness'],
+    );
+    final skeleton = buildSubDungeonSkeleton(
+      card,
+      size: 5,
+      difficulty: Difficulty.dangerous,
+    );
+    final sd = prefillSubDungeon(
+      skeleton,
+      catalog: catalog,
+      tremorTable: tremorTable,
+      random: Random(7),
+    );
+    final a = prefillHeartTurn(sd, catalog: catalog, random: Random(3));
+    final b = prefillHeartTurn(sd, catalog: catalog, random: Random(3));
+    expect(b.toJson(), a.toJson());
+  });
+
+  test('G = 12: Deck wird bei Bedarf neu gemischt (kein Absturz)', () {
+    const card = TarotCardRef(
+      value: 62,
+      name: 'Dragon',
+      themes: ['Power', 'Fertility', 'Divine', 'Brutality', 'Anger', 'Fire'],
+    );
+    final skeleton = buildSubDungeonSkeleton(
+      card,
+      size: 12,
+      difficulty: Difficulty.deadly,
+    );
+    final sd = prefillSubDungeon(
+      skeleton,
+      catalog: catalog,
+      tremorTable: tremorTable,
+      random: Random(13),
+    );
+    final nonEmpty = sd.aspects.where((a) => a.text.isNotEmpty).length;
+    expect(sd.heartAssignments.length, nonEmpty);
+    expect(sd.heartRoom!.features.length, nonEmpty);
+    for (final a in sd.heartAssignments) {
+      expect(a.dungeonCard.name, isNotEmpty);
+    }
   });
 }

@@ -90,13 +90,21 @@ class MarkdownExporter {
             b.writeln('  - Architektur: ${room.architecture}');
           }
           for (final f in room.features) {
-            final src = f.dungeonCard == null
-                ? ''
-                : ' [${f.dungeonCard!.name} '
-                    '(${f.dungeonCard!.category.labelDe})]';
-            final asp = f.aspect == null ? '' : ' → ${f.aspect}';
-            final desc = f.description.isEmpty ? '—' : f.description;
-            b.writeln('  - ${f.kind.label}: $desc$src$asp');
+            b.writeln('  - ${_featureLine(f)}');
+          }
+        }
+        final hr = sd.heartRoom;
+        if (hr != null) {
+          b.writeln('- **${hr.label}** (Herz)');
+          if (hr.architecture.isNotEmpty) {
+            b.writeln('  - Architektur: ${hr.architecture}');
+          }
+          for (final a in sd.heartAssignments) {
+            b.writeln('  - Zuweisung: ${a.aspect} → ${a.dungeonCard.name} '
+                '(${a.dungeonCard.category.labelDe})');
+          }
+          for (final f in hr.features) {
+            b.writeln('  - ${_featureLine(f)}');
           }
         }
       }
@@ -106,6 +114,16 @@ class MarkdownExporter {
   }
 
   String _check(bool value) => value ? '✓' : '';
+
+  String _featureLine(Feature f) {
+    final src = f.dungeonCard == null
+        ? ''
+        : ' [${f.dungeonCard!.name} '
+            '(${f.dungeonCard!.category.labelDe})]';
+    final asp = f.aspect == null ? '' : ' → ${f.aspect}';
+    final desc = f.description.isEmpty ? '—' : f.description;
+    return '${f.kind.label}: $desc$src$asp';
+  }
 
   String _list(List<int> values) => values.isEmpty ? '—' : values.join(', ');
 }

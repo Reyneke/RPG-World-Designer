@@ -184,14 +184,55 @@ class SubDungeonView extends StatelessWidget {
     final room = subDungeon.heartRoom!;
     return Padding(
       padding: const EdgeInsets.only(top: 8),
-      child: Row(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Icon(Icons.favorite, size: 18, color: Colors.red),
-          const SizedBox(width: 6),
-          Text('Herzraum: ${room.label}'),
+          Row(
+            children: [
+              const Icon(Icons.favorite, size: 18, color: Colors.red),
+              const SizedBox(width: 6),
+              Text('Herzraum: ${room.label}'),
+            ],
+          ),
+          if (subDungeon.heartAssignments.isNotEmpty) ...[
+            const SizedBox(height: 4),
+            const Text('Herz-Zuweisung',
+                style: TextStyle(fontWeight: FontWeight.bold)),
+            for (final a in subDungeon.heartAssignments)
+              Padding(
+                padding: const EdgeInsets.only(left: 8, top: 2),
+                child: Text(
+                  '${a.aspect} → ${a.dungeonCard.name} '
+                  '(${a.dungeonCard.category.labelDe})',
+                  style: const TextStyle(fontSize: 12),
+                ),
+              ),
+          ],
+          if (room.features.isNotEmpty) ...[
+            const SizedBox(height: 4),
+            const Text('Herz-Features',
+                style: TextStyle(fontWeight: FontWeight.bold)),
+            for (final f in room.features)
+              Padding(
+                padding: const EdgeInsets.only(left: 8, top: 2),
+                child: Text(
+                  _heartFeatureText(f),
+                  style: const TextStyle(fontSize: 12),
+                ),
+              ),
+          ],
         ],
       ),
     );
+  }
+
+  String _heartFeatureText(Feature f) {
+    final card = f.dungeonCard == null
+        ? '—'
+        : '${f.dungeonCard!.name} (${f.dungeonCard!.category.labelDe})';
+    final asp = (f.aspect == null || f.aspect!.isEmpty) ? '—' : f.aspect!;
+    final desc = f.description.isEmpty ? '—' : f.description;
+    return '$desc · $card → $asp';
   }
 
   String _list(List<int> values) => values.isEmpty ? '—' : values.join(', ');

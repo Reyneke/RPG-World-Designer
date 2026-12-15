@@ -129,4 +129,19 @@ void main() {
     expect(aspect.source, AspectSource.tarotCard);
     expect(aspect.dungeonCard, isNull);
   });
+
+  test('HeartAssignment serialisiert/deserialisiert', () {
+    final assignment = HeartAssignment(
+      aspect: 'Eis',
+      dungeonCard: const DungeonCardRef(
+        category: DungeonCardCategory.nature,
+        index: 4,
+        name: 'Fire & Heat',
+      ),
+    );
+    final restored = HeartAssignment.fromJson(assignment.toJson());
+    expect(restored.toJson(), assignment.toJson());
+    expect(restored.aspect, 'Eis');
+    expect(restored.dungeonCard.name, 'Fire & Heat');
+  });
 }

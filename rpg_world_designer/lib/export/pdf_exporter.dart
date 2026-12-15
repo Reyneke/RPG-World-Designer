@@ -146,7 +146,26 @@ class PdfExporter {
       pw.Text('Räume', style: pw.TextStyle(fontWeight: pw.FontWeight.bold)),
       pw.SizedBox(height: 2),
       for (final room in sd.rooms) ..._roomWidgets(room),
-      if (sd.heartRoom != null) pw.Text('Herzraum: ${sd.heartRoom!.label}'),
+      if (sd.heartRoom != null) ...[
+        pw.SizedBox(height: 4),
+        pw.Text(
+          _safe('Herzraum: ${sd.heartRoom!.label}'),
+          style: pw.TextStyle(fontWeight: pw.FontWeight.bold),
+        ),
+        for (final a in sd.heartAssignments)
+          pw.Padding(
+            padding: const pw.EdgeInsets.only(left: 8, bottom: 2),
+            child: pw.Text(
+              _safe('${a.aspect} → ${a.dungeonCard.name} '
+                  '(${a.dungeonCard.category.labelDe})'),
+            ),
+          ),
+        for (final f in sd.heartRoom!.features)
+          pw.Padding(
+            padding: const pw.EdgeInsets.only(left: 8, bottom: 2),
+            child: pw.Text(_safe(_featureText(f))),
+          ),
+      ],
       pw.SizedBox(height: 8),
     ];
   }

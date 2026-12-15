@@ -2,6 +2,7 @@
 
 import 'aspect.dart';
 import 'enums.dart';
+import 'heart_assignment.dart';
 import 'room.dart';
 import 'tarot_card.dart';
 import 'token_pool.dart';
@@ -22,6 +23,7 @@ class SubDungeon {
     this.turnClock = const TurnClock(totalTurns: 0),
     this.rooms = const [],
     this.heartRoom,
+    this.heartAssignments = const [],
     this.tremors = const [],
     this.rumor = '',
   });
@@ -59,6 +61,9 @@ class SubDungeon {
   /// Raum der Kernherausforderung (Dungeonherz).
   final Room? heartRoom;
 
+  /// Herz-Zuweisungen: je Aspekt eine zufällig gezogene Dungeonkarte.
+  final List<HeartAssignment> heartAssignments;
+
   /// Ausgelöste Tremors (Dungeonmodifikationen).
   final List<TremorEvent> tremors;
 
@@ -77,6 +82,7 @@ class SubDungeon {
         'turnClock': turnClock.toJson(),
         'rooms': rooms.map((r) => r.toJson()).toList(),
         'heartRoom': heartRoom?.toJson(),
+        'heartAssignments': heartAssignments.map((a) => a.toJson()).toList(),
         'tremors': tremors.map((t) => t.toJson()).toList(),
         'rumor': rumor,
       };
@@ -107,6 +113,9 @@ class SubDungeon {
         heartRoom: json['heartRoom'] == null
             ? null
             : Room.fromJson(json['heartRoom'] as Map<String, dynamic>),
+        heartAssignments: (json['heartAssignments'] as List? ?? const [])
+            .map((e) => HeartAssignment.fromJson(e as Map<String, dynamic>))
+            .toList(),
         tremors: (json['tremors'] as List? ?? const [])
             .map((e) => TremorEvent.fromJson(e as Map<String, dynamic>))
             .toList(),
